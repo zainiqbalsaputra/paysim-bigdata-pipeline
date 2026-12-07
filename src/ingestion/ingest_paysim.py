@@ -1,10 +1,3 @@
-
-from pathlib import Path
-
-import pyarrow as pa
-import pyarrow.csv as pacsv
-import pyarrow.parquet as pq
-
 from pyspark.sql import SparkSession
 from pyspark.sql.types import (
     StructType,
@@ -14,7 +7,6 @@ from pyspark.sql.types import (
     DoubleType
 )
 from pyspark.sql.functions import col, count, when
-
 
 # ==========================================
 # 1. INITIALIZE SPARK
@@ -28,7 +20,7 @@ spark = (
 )
 
 input_path = "data/raw/PS_20174392719_1491204439457_log.csv"
-
+output_path = "data/processed/paysim"
 
 # ==========================================
 # 2. DEFINE SCHEMA
@@ -47,7 +39,6 @@ schema = StructType([
     StructField("isFraud", IntegerType(), True),
     StructField("isFlaggedFraud", IntegerType(), True)
 ])
-
 
 # ==========================================
 # 3. DATA INGESTION
@@ -69,7 +60,6 @@ print("Total Columns:", len(df.columns))
 df.printSchema()
 df.show(5, truncate=False)
 
-
 # ==========================================
 # 4. DATA QUALITY CHECK
 # ==========================================
@@ -77,106 +67,173 @@ df.show(5, truncate=False)
 print("\n=== MISSING VALUES ===")
 
 df.select([
-    count(
-        when(col(c).isNull(), c)
-    ).alias(c)
+    count(when(col(c).isNull(), c)).alias(c)
     for c in df.columns
 ]).show()
 
+rows_before = total_rows
+
 print("\n=== DUPLICATE CHECK ===")
 
-duplicate_count = total_rows - df.dropDuplicates().count()
+duplicate_count = rows_before - df.dropDuplicates().count()
 print("Duplicate Rows:", duplicate_count)
 
+# ==========================================
+# 5. INVALID VALUE CHECK
+# ==========================================
+
+print("\n=== INVALID VALUE CHECK ===")
+
+invalid_condition = (
+    (col("step") <= 0) |
+    (col("amount") < 0) |
+    (col("oldbalanceOrg") < 0) |
+    (col("newbalanceOrig") < 0) |
+    (col("oldbalanceDest") < 0) |
+    (col("newbalanceDest") < 0) |
+    (~col("isFraud").isin(0, 1)) |
+    (~col("isFlaggedFraud").isin(0, 1)) |
+    (~col("type").isin(
+        "PAYMENT", "TRANSFER", "CASH_OUT",
+        "DEBIT", "CASH_IN"
+    ))
+)
+
+# Include missing values in invalid record checks
+for c in df.columns:
+    invalid_condition = invalid_condition | col(c).isNull()
+
+invalid_count = df.filter(invalid_condition).count()
+print("Invalid Rows:", invalid_count)
+
+# ==========================================
+# 6. DATA CLEANING
+# ==========================================
+
+df_clean = (
+    df.dropDuplicates()
+      .filter(~invalid_condition)
+)
+
+rows_after = df_clean.count()
+removed_rows = rows_before - rows_after
+
+print("\n=== CLEANING SUMMARY ===")
+print("Rows Before Cleaning:", rows_before)
+print("Rows After Cleaning:", rows_after)
+print("Rows Removed:", removed_rows)
+
 print("\n=== FRAUD DISTRIBUTION ===")
-df.groupBy("isFraud").count().show()
+df_clean.groupBy("isFraud").count().show()
 
 print("\n=== TRANSACTION TYPES ===")
-df.groupBy("type").count().show()
-
-
-# ==========================================
-# 5. STOP SPARK
-# ==========================================
-
-spark.stop()
-
+df_clean.groupBy("type").count().show()
 
 # ==========================================
-# 6. SAVE DATA AS PARQUET USING PYARROW
+# 7. EXPORT CLEANED DATA TO PARQUET
 # ==========================================
 
-print("\n=== PARQUET EXPORT ===")
+import pyarrow as pa
+import pyarrow.csv as pacsv
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+from pathlib import Path
 
-output_dir = Path("data/processed/paysim")
+output_dir = Path(output_path)
 output_dir.mkdir(parents=True, exist_ok=True)
 
 output_file = output_dir / "part-00000.parquet"
 
-column_types = {
-    "step": pa.int32(),
-    "type": pa.string(),
-    "amount": pa.float64(),
-    "nameOrig": pa.string(),
-    "oldbalanceOrg": pa.float64(),
-    "newbalanceOrig": pa.float64(),
-    "nameDest": pa.string(),
-    "oldbalanceDest": pa.float64(),
-    "newbalanceDest": pa.float64(),
-    "isFraud": pa.int32(),
-    "isFlaggedFraud": pa.int32()
-}
+# Hapus file Parquet lama jika ada
+if output_file.exists():
+    output_file.unlink()
 
+# Baca CSV secara bertahap
 reader = pacsv.open_csv(
     input_path,
-    read_options=pacsv.ReadOptions(
-        use_threads=True,
-        block_size=16 * 1024 * 1024
-    ),
-    convert_options=pacsv.ConvertOptions(
-        column_types=column_types
-    )
+    read_options=pacsv.ReadOptions(block_size=16 * 1024 * 1024)
 )
 
-writer = pq.ParquetWriter(
-    output_file,
-    reader.schema,
-    compression="snappy"
-)
+writer = None
+total_written = 0
 
-written_rows = 0
+valid_types = ["PAYMENT", "TRANSFER", "CASH_OUT", "DEBIT", "CASH_IN"]
 
 try:
     for batch in reader:
-        table = pa.Table.from_batches(
-            [batch],
-            schema=reader.schema
-        )
-        writer.write_table(table)
-        written_rows += batch.num_rows
+        invalid_conditions = [
+            pc.less_equal(batch.column("step"), 0),
+            pc.less(batch.column("amount"), 0),
+            pc.less(batch.column("oldbalanceOrg"), 0),
+            pc.less(batch.column("newbalanceOrig"), 0),
+            pc.less(batch.column("oldbalanceDest"), 0),
+            pc.less(batch.column("newbalanceDest"), 0),
+            pc.invert(pc.is_in(
+                batch.column("type"),
+                value_set=pa.array(valid_types)
+            )),
+            pc.invert(pc.is_in(
+                batch.column("isFraud"),
+                value_set=pa.array([0, 1])
+            )),
+            pc.invert(pc.is_in(
+                batch.column("isFlaggedFraud"),
+                value_set=pa.array([0, 1])
+            ))
+        ]
+
+        invalid = invalid_conditions[0]
+
+        for condition in invalid_conditions[1:]:
+            invalid = pc.or_kleene(invalid, condition)
+
+        # Buang baris yang tidak valid atau memiliki nilai null
+        for column in batch.schema.names:
+            invalid = pc.or_kleene(
+                invalid,
+                pc.is_null(batch.column(column))
+            )
+            
+        clean_batch = batch.filter(pc.invert(invalid))
+
+        if writer is None:
+            writer = pq.ParquetWriter(
+                output_file,
+                clean_batch.schema,
+                compression="snappy"
+            )
+
+        if clean_batch.num_rows > 0:
+            writer.write_batch(clean_batch)
+            total_written += clean_batch.num_rows
 
 finally:
-    writer.close()
+    if writer is not None:
+        writer.close()
 
+print("\n=== PARQUET EXPORT ===")
+print("Output Path:", output_file)
+print("Rows Exported:", total_written)
 
 # ==========================================
-# 7. VERIFY PARQUET
+# 8. PARQUET VERIFICATION
 # ==========================================
 
 parquet_file = pq.ParquetFile(output_file)
 
-print("\n=== PARQUET VERIFICATION ===")
-print("Rows Written:", written_rows)
-print("Parquet Rows:", parquet_file.metadata.num_rows)
-print("Parquet Columns:", parquet_file.metadata.num_columns)
-print("Parquet File:", output_file)
-print("File Size (MB):", round(
-    output_file.stat().st_size / (1024 * 1024), 2
-))
+parquet_rows = parquet_file.metadata.num_rows
+parquet_columns = parquet_file.metadata.num_columns
 
-if written_rows == total_rows:
-    print("\nSUCCESS: All records exported to Parquet.")
+print("\n=== PARQUET VERIFICATION ===")
+print("Rows After Cleaning:", rows_after)
+print("Parquet Rows:", parquet_rows)
+print("Parquet Columns:", parquet_columns)
+
+if parquet_rows == rows_after:
+    print("\nSUCCESS: Parquet verification passed.")
 else:
-    print("\nWARNING: Row count mismatch. Check the output.")
+    print("\nWARNING: Row count mismatch!")
 
 print("\nINGESTION PIPELINE COMPLETED.")
+
+spark.stop()
