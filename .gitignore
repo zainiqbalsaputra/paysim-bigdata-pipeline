@@ -222,6 +222,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Raw datasets
+data/raw/*.csv
+
 # Python
 __pycache__/
 *.py[cod]
