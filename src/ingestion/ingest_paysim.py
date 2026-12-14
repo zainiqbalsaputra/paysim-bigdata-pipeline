@@ -9,8 +9,9 @@ from pyspark.sql.types import (
 from pyspark.sql.functions import col, count, when
 
 # ==========================================
-# 1. INITIALIZE SPARK
+# 1. Membuat SparkSession
 # ==========================================
+# SparkSession adalah pintu masuk untuk menjalankan proses Spark.
 
 spark = (
     SparkSession.builder
@@ -23,8 +24,9 @@ input_path = "data/raw/PS_20174392719_1491204439457_log.csv"
 output_path = "data/processed/paysim"
 
 # ==========================================
-# 2. DEFINE SCHEMA
+# 2. Menentukan struktur kolom data
 # ==========================================
+# Schema dibuat sejak awal agar tipe data setiap kolom konsisten saat CSV dibaca.
 
 schema = StructType([
     StructField("step", IntegerType(), True),
@@ -41,8 +43,9 @@ schema = StructType([
 ])
 
 # ==========================================
-# 3. DATA INGESTION
+# 3. Membaca data mentah
 # ==========================================
+# File CSV dibaca dengan schema yang sudah ditentukan, bukan menebak tipe data otomatis.
 
 df = (
     spark.read
@@ -61,8 +64,9 @@ df.printSchema()
 df.show(5, truncate=False)
 
 # ==========================================
-# 4. DATA QUALITY CHECK
+# 4. Memeriksa kualitas data
 # ==========================================
+# Bagian ini menghitung nilai kosong sebelum data digunakan pada proses berikutnya.
 
 print("\n=== MISSING VALUES ===")
 
@@ -79,8 +83,9 @@ duplicate_count = rows_before - df.dropDuplicates().count()
 print("Duplicate Rows:", duplicate_count)
 
 # ==========================================
-# 5. INVALID VALUE CHECK
+# 5. Menentukan data yang tidak valid
 # ==========================================
+# Baris dianggap tidak valid jika nilainya tidak masuk akal atau tidak sesuai aturan dataset.
 
 print("\n=== INVALID VALUE CHECK ===")
 
@@ -99,7 +104,7 @@ invalid_condition = (
     ))
 )
 
-# Include missing values in invalid record checks
+# Nilai kosong juga dianggap tidak valid agar data hasil cleaning siap dipakai untuk analisis.
 for c in df.columns:
     invalid_condition = invalid_condition | col(c).isNull()
 
@@ -107,8 +112,9 @@ invalid_count = df.filter(invalid_condition).count()
 print("Invalid Rows:", invalid_count)
 
 # ==========================================
-# 6. DATA CLEANING
+# 6. Membersihkan data
 # ==========================================
+# Hapus duplikat dan simpan hanya baris yang lolos seluruh pemeriksaan validitas.
 
 df_clean = (
     df.dropDuplicates()
@@ -130,8 +136,9 @@ print("\n=== TRANSACTION TYPES ===")
 df_clean.groupBy("type").count().show()
 
 # ==========================================
-# 7. EXPORT CLEANED DATA TO PARQUET
+# 7. Menyimpan data bersih sebagai Parquet
 # ==========================================
+# PyArrow membaca CSV per batch agar proses ekspor tidak harus memuat seluruh file sekaligus.
 
 import pyarrow as pa
 import pyarrow.csv as pacsv
@@ -144,11 +151,11 @@ output_dir.mkdir(parents=True, exist_ok=True)
 
 output_file = output_dir / "part-00000.parquet"
 
-# Hapus file Parquet lama jika ada
+# Hapus hasil Parquet sebelumnya agar file yang tersisa hanya berasal dari proses terbaru.
 if output_file.exists():
     output_file.unlink()
 
-# Baca CSV secara bertahap
+# Baca CSV secara bertahap untuk menghemat penggunaan memori.
 reader = pacsv.open_csv(
     input_path,
     read_options=pacsv.ReadOptions(block_size=16 * 1024 * 1024)
@@ -187,7 +194,7 @@ try:
         for condition in invalid_conditions[1:]:
             invalid = pc.or_kleene(invalid, condition)
 
-        # Buang baris yang tidak valid atau memiliki nilai null
+        # Tambahkan pengecekan nilai kosong pada setiap kolom.
         for column in batch.schema.names:
             invalid = pc.or_kleene(
                 invalid,
@@ -216,8 +223,9 @@ print("Output Path:", output_file)
 print("Rows Exported:", total_written)
 
 # ==========================================
-# 8. PARQUET VERIFICATION
+# 8. Memverifikasi hasil Parquet
 # ==========================================
+# Jumlah baris hasil ekspor harus sama dengan jumlah baris setelah proses cleaning.
 
 parquet_file = pq.ParquetFile(output_file)
 
