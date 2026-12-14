@@ -11,9 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
+
 RUN pip install --no-cache-dir \
     pyspark==4.2.0 \
     pyarrow \
-    pandas
+    pandas \
+    jupyterlab \
+    ipykernel
 
 CMD ["python", "--version"]
