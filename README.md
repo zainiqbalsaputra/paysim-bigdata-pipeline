@@ -61,6 +61,8 @@ Olivia bertanggung jawab membuat transaksi seolah-olah masuk secara bertahap. Fo
 
 Pekerjaan pendukung Olivia dimulai sejak awal: memahami kolom `step`, menyiapkan folder streaming, membuat tabel dimensi risiko transaksi, dan mendokumentasikan alur streaming. Tabel dimensi tersebut dapat dipakai Zain untuk kebutuhan join pada analisis batch.
 
+Panduan dan perintah persiapan streaming tersedia di [docs/streaming-preparation.md](docs/streaming-preparation.md).
+
 ### Luthfi — Machine Learning dan Insight
 
 Luthfi bertanggung jawab membangun model deteksi fraud dan menerjemahkan hasilnya menjadi insight bisnis. Fokusnya adalah feature engineering, dua model MLlib, penanganan data fraud yang tidak seimbang, tuning, evaluasi AUC/F1/precision/recall, K-Means, PCA, dan penyimpanan model terbaik.
