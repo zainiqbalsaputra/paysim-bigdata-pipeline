@@ -1,0 +1,11 @@
+﻿services:
+  pyspark:
+    build: .
+    container_name: paysim-pyspark
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      - PYSPARK_SUBMIT_ARGS=--driver-memory 3g --conf spark.sql.shuffle.partitions=64 pyspark-shell
+    stdin_open: true
+    tty: true

@@ -10,8 +10,9 @@ from pyspark.sql.functions import (
 )
 
 # ==========================================
-# 1. SPARK SESSION
+# 1. Membuat SparkSession
 # ==========================================
+# SparkSession digunakan untuk membaca dan menganalisis data dengan Spark.
 
 spark = (
     SparkSession.builder
@@ -25,8 +26,9 @@ spark = (
 spark.sparkContext.setLogLevel("ERROR")
 
 # ==========================================
-# 2. LOAD PARQUET DATA
+# 2. Membaca data Parquet
 # ==========================================
+# Data bersih dari tahap ingestion digunakan sebagai sumber analisis batch.
 
 data_path = "data/processed/paysim"
 
@@ -37,8 +39,8 @@ print("Total Rows:", df.count())
 print("Total Columns:", len(df.columns))
 
 # ==========================================
-# BUSINESS QUESTION 1
-# Transaction count by type
+# PERTANYAAN BISNIS 1
+# Menghitung jumlah transaksi untuk setiap jenis transaksi.
 # ==========================================
 
 print("\n=== QUESTION 1 ===")
@@ -50,8 +52,8 @@ df.groupBy("type") \
     .show()
 
 # ==========================================
-# BUSINESS QUESTION 2
-# Fraud count by transaction type
+# PERTANYAAN BISNIS 2
+# Mengetahui jenis transaksi dengan jumlah kasus fraud paling banyak.
 # ==========================================
 
 print("\n=== QUESTION 2 ===")
@@ -64,8 +66,8 @@ df.filter(col("isFraud") == 1) \
     .show()
 
 # ==========================================
-# BUSINESS QUESTION 3
-# Fraud vs non-fraud transaction amount
+# PERTANYAAN BISNIS 3
+# Membandingkan jumlah dan rata-rata nominal transaksi fraud dengan non-fraud.
 # ==========================================
 
 print("\n=== QUESTION 3 ===")
@@ -81,8 +83,8 @@ df.groupBy("isFraud") \
     .show()
 
 # ==========================================
-# BUSINESS QUESTION 4
-# Transaction distribution by step
+# PERTANYAAN BISNIS 4
+# Melihat persebaran jumlah transaksi pada setiap waktu (step).
 # ==========================================
 
 print("\n=== QUESTION 4 ===")
@@ -94,8 +96,8 @@ df.groupBy("step") \
     .show(20)
 
 # ==========================================
-# BUSINESS QUESTION 5
-# Fraud rate by transaction type
+# PERTANYAAN BISNIS 5
+# Menghitung persentase fraud pada setiap jenis transaksi.
 # ==========================================
 
 print("\n=== QUESTION 5 ===")
@@ -117,8 +119,9 @@ df.groupBy("type") \
     .show()
 
 # ==========================================
-# 6. FINISH
+# 6. Menutup SparkSession
 # ==========================================
+# Menutup resource Spark setelah seluruh proses analisis selesai.
 
 spark.stop()
 

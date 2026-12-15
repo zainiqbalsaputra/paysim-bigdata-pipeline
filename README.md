@@ -1,53 +1,82 @@
 
 # PaySim Big Data Pipeline
 
-End-to-End Big Data Pipeline for Mobile Money Fraud Detection using Apache Spark (Batch Processing, Streaming, and MLlib).
+Proyek ini membangun pipeline big data end-to-end untuk mendeteksi fraud pada transaksi mobile money menggunakan Apache Spark. Pipeline mencakup pemrosesan batch, simulasi streaming, dan machine learning dengan MLlib.
 
-## Project Overview
+## Gambaran Proyek
 
-This project aims to develop an end-to-end big data pipeline for detecting fraudulent mobile money transactions using Apache Spark.
+Kami menggunakan dataset PaySim Mobile Money untuk memahami pola transaksi, memproses data dalam skala besar, mensimulasikan aliran data transaksi, dan membangun model deteksi fraud.
 
-The project utilizes the PaySim Mobile Money dataset to explore transaction patterns, process large-scale financial data, implement streaming simulations, and develop a machine learning model for fraud detection.
+Tujuan akhirnya adalah menghasilkan alur yang jelas dari data mentah sampai hasil analisis dan evaluasi model.
 
-## Objectives
+## Tujuan
 
-- Implement batch data ingestion and processing.
-- Perform data cleaning and transformation.
-- Store processed data in Parquet format.
-- Develop a streaming data processing pipeline.
-- Build a baseline fraud detection model using Spark MLlib.
-- Evaluate model performance and analytical results.
+- Melakukan ingest dan pemrosesan data secara batch.
+- Melakukan pembersihan dan transformasi data.
+- Menyimpan data hasil olahan dalam format Parquet.
+- Mengembangkan pipeline pemrosesan data streaming.
+- Membangun model baseline untuk deteksi fraud menggunakan Spark MLlib.
+- Mengevaluasi performa model dan hasil analisis.
 
 ## Dataset
 
 **PaySim Mobile Money Dataset**
 
-Source: [Kaggle - PaySim Mobile Money](https://www.kaggle.com/datasets/ealaxi/paysim1)
+Sumber: [Kaggle - PaySim Mobile Money](https://www.kaggle.com/datasets/ealaxi/paysim1)
 
-Dataset type: Synthetic Financial Transaction Data.
+Jenis data: data transaksi keuangan sintetis.
 
-The dataset will be used for transaction analysis and fraud detection.
+Dataset ini digunakan untuk analisis transaksi dan pendeteksian fraud.
 
-Note: Raw dataset files will not be uploaded to this repository.
+Catatan: data mentah tidak diunggah ke repositori karena ukurannya besar.
 
-## Project Scope
+## Cakupan Pekerjaan
 
-1. Data Ingestion and Batch Processing
-2. Data Cleaning and Transformation
-3. Parquet Data Storage
-4. Streaming Data Processing
-5. Machine Learning with Spark MLlib
-6. Fraud Detection Model Evaluation
+1. Ingest data dan pemrosesan batch.
+2. Pembersihan dan transformasi data.
+3. Penyimpanan data dalam format Parquet.
+4. Pemrosesan data streaming.
+5. Machine learning menggunakan Spark MLlib.
+6. Evaluasi model deteksi fraud.
 
-## Team Members
+## Anggota Tim
 
-| Name | Role |
+| Nama | Peran |
 |---|---|
-| Zain Iqbal Saputra | Project Coordinator & GitHub Maintainer |
-| Olivia Meilinda Patsireron | Team Member |
-| Luthfi Akhyar Hasibuan | Team Member |
+| Zain Iqbal Saputra | Data Engineering dan Batch, Koordinator Proyek, dan Maintainer GitHub |
+| Olivia Meilinda Patsireron | Streaming dan Orkestrasi |
+| Luthfi Akhyar Hasibuan | Machine Learning dan Insight |
 
-## Technology Stack
+## Pembagian Peran dan Dukungan Tim
+
+### Zain — Data Engineering dan Batch
+
+Zain bertanggung jawab menyiapkan data agar siap dipakai oleh seluruh pipeline. Fokusnya adalah membaca CSV dengan schema yang jelas, melakukan cleaning, membuat Parquet, menjalankan analisis batch, dan mengoptimalkan Spark.
+
+Target awal Zain adalah kebutuhan Checkpoint 1: data sudah menjadi Parquet, cleaning selesai, dan minimal tiga pertanyaan bisnis dapat dijawab. Setelah itu, Zain melengkapi Spark SQL, join, Window Function, UDF, pivot atau agregasi bertingkat, serta bukti optimasi.
+
+### Olivia — Streaming dan Orkestrasi
+
+Olivia bertanggung jawab membuat transaksi seolah-olah masuk secara bertahap. Fokusnya adalah menyiapkan file-file kecil untuk simulasi, membuat `readStream`, window, watermark, stream-static join, output sink, checkpoint, dan DAG Airflow.
+
+Pekerjaan pendukung Olivia dimulai sejak awal: memahami kolom `step`, menyiapkan folder streaming, membuat tabel dimensi risiko transaksi, dan mendokumentasikan alur streaming. Tabel dimensi tersebut dapat dipakai Zain untuk kebutuhan join pada analisis batch.
+
+Panduan dan perintah persiapan streaming tersedia di [docs/streaming-preparation.md](docs/streaming-preparation.md).
+
+### Luthfi — Machine Learning dan Insight
+
+Luthfi bertanggung jawab membangun model deteksi fraud dan menerjemahkan hasilnya menjadi insight bisnis. Fokusnya adalah feature engineering, dua model MLlib, penanganan data fraud yang tidak seimbang, tuning, evaluasi AUC/F1/precision/recall, K-Means, PCA, dan penyimpanan model terbaik.
+
+Luthfi mulai dengan memeriksa distribusi `isFraud`, menentukan fitur yang dipakai, serta menyiapkan kerangka training. Data Parquet hasil pekerjaan Zain menjadi sumber utama untuk tahap machine learning.
+
+### Cara Kerja Antarperan
+
+1. Zain menyiapkan data bersih dan Parquet.
+2. Olivia dan Luthfi memakai data Parquet tersebut untuk streaming serta machine learning.
+3. Olivia menyediakan tabel dimensi risiko yang dapat dipakai Zain untuk join batch dan Olivia sendiri untuk stream-static join.
+4. Semua anggota menyimpan bukti hasil, memperbarui README bila alur berubah, dan saling review sebelum merge ke `develop`.
+
+## Teknologi yang Digunakan
 
 - Python
 - Apache Spark (PySpark)
@@ -58,35 +87,48 @@ Note: Raw dataset files will not be uploaded to this repository.
 - NumPy
 - Scikit-learn
 - Jupyter Notebook
-- Git & GitHub
+- Git dan GitHub
 
-## Repository Structure
+## Struktur Repositori
 
 ```text
 paysim-bigdata-pipeline/
-├── config/
 ├── data/
-├── docs/
-├── notebooks/
-├── reports/
+│   ├── raw/                 # data mentah lokal
+│   ├── processed/           # hasil cleaning dan Parquet
+│   └── streaming/           # file untuk simulasi streaming
+├── notebooks/               # eksperimen dan dokumentasi analisis
+├── report/                  # laporan dan slide
 ├── src/
-├── tests/
+│   ├── ingestion/           # ingest dan cleaning data
+│   ├── batch/               # analisis batch
+│   ├── streaming/           # Structured Streaming
+│   ├── ml/                  # machine learning
+│   └── utils/               # fungsi pendukung yang dapat dipakai ulang
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── requirements.txt
+└── reqruirements.txt
 ```
 
-## Project Timeline
+## Target Mingguan
 
-| Week | Milestone |
+| Minggu | Target |
 |---|---|
-| 11 | Team Formation and Dataset Selection |
-| 12 | Batch Ingestion and Data Cleaning |
-| 13–14 | Streaming Pipeline and Machine Learning |
-| 15 | Presentation and Demonstration |
-| 16 | Final Submission |
+| 11 | Pembentukan tim dan pemilihan dataset |
+| 12 | Ingest batch, cleaning, Parquet, dan pertanyaan bisnis awal |
+| 13–14 | Pipeline streaming, machine learning, optimasi, dan Airflow |
+| 15 | Presentasi dan demonstrasi |
+| 16 | Pengumpulan akhir |
 
-## Project Status
+## Status Saat Ini
 
-Currently in the initial development stage.
+Kode awal untuk ingest, cleaning, ekspor Parquet, dan lima pertanyaan bisnis sudah tersedia di branch `develop`. Hasil eksekusinya tetap perlu dijalankan dan disimpan sebagai bukti sebelum dinyatakan selesai.
+
+## Aturan Kerja Git yang Sederhana
+
+1. Buat branch dari `develop` sebelum mulai bekerja.
+2. Kerjakan satu fokus utama dalam satu branch agar Pull Request mudah direview.
+3. Jangan mengunggah data mentah, output besar, checkpoint, atau model besar ke GitHub.
+4. Gunakan commit message yang menjelaskan perubahan, misalnya `docs: terjemahkan README` atau `feat: tambah simulasi streaming`.
+5. Minta satu anggota lain mengecek perubahan sebelum merge ke `develop`.
