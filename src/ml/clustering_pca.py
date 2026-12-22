@@ -1,4 +1,5 @@
 ﻿import os
+import re
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.ml import Pipeline, PipelineModel
@@ -43,14 +44,21 @@ for fname, score in importances[:10]:
 fi_report = "\n".join(fi_lines)
 print(fi_report)
 
-with open("report/ml_classification_report.txt", "r", encoding="utf-8") as f:
-    existing_rep = f.read()
+class_report_path = "report/ml_classification_report.txt"
+if os.path.exists(class_report_path):
+    with open(class_report_path, "r", encoding="utf-8") as f:
+        existing_rep = f.read()
 
-target_header = "=== TOP 10 FEATURE IMPORTANCES (RANDOM FOREST) ==="
-if target_header in existing_rep:
-    updated_rep = existing_rep.replace(target_header, fi_report)
-    with open("report/ml_classification_report.txt", "w", encoding="utf-8") as f:
-        f.write(updated_rep)
+    target_header = "=== TOP 10 FEATURE IMPORTANCES (RANDOM FOREST) ==="
+    fi_block_pattern = re.compile(
+        rf"^{re.escape(target_header)}(?:\n[^\n:]+:\s*\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[ \t]*(?=\n|\Z))*",
+        re.MULTILINE,
+    )
+    if fi_block_pattern.search(existing_rep):
+        updated_rep = fi_block_pattern.sub(lambda _: fi_report, existing_rep, count=1)
+        if updated_rep != existing_rep:
+            with open(class_report_path, "w", encoding="utf-8") as f:
+                f.write(updated_rep)
 
 # ==========================================
 # 2. Load Parquet & Feature Engineering untuk PCA + K-Means
