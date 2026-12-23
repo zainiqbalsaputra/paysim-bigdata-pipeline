@@ -5,9 +5,9 @@
 ## 1. Ringkasan Eksekutif & Integritas Dataset
 
 - **Sumber data:** `data/processed/paysim` (Apache Spark `4.2.0` MLlib, `seed=42`).
-- **Total baris:** **6.362.620** transaksi (**6.354.407** Normal / `99,871%` vs **8.213** Fraud / `0,1291%`, rasio ketimpangan **`773,7 : 1`**).
+- **Total baris:** **6.362.620** transaksi (**6.354.407** Normal / `99,8709%` vs **8.213** Fraud / `0,1291%`, rasio ketimpangan **`773,7 : 1`**).
 - **Kualitas nilai hilang:** **`0`** NULL/NaN di seluruh 9 kolom wajib yang diperiksa `src/ml/ml_ekt02_analysis.py`.
-- **Kesesuaian model klaster tersimpan:** `pca_ev_max_abs_diff_vs_fresh = 0.0` (`pca_matches_fresh_tol_1e5 = True`), membuktikan distribusi fitur sesuai dengan `models/pca_kmeans_model`.
+- **Kesesuaian model klaster tersimpan:** `pca_ev_max_abs_diff_vs_fresh = 0.0` (`pca_matches_fresh_tol_1e5 = True`, dibandingkan pada *explained variance* yang dibulatkan 6 desimal), membuktikan distribusi fitur sesuai dengan `models/pca_kmeans_model`.
 - **Temuan utama:** (1) 100% kasus *fraud* hanya terjadi pada `TRANSFER` dan `CASH_OUT`; (2) agregat klaster lama menyamarkan *Simpson's paradox* kritis pada Cluster 2 (`TRANSFER`: **`454/472` = `96,19%`** *fraud*); (3) tiga pasangan fitur mengalami multikolinearitas ekstrem (`|r| >= 0,97`); (4) **Random Forest (`numTrees=30`, `maxDepth=10`)** menurunkan *False Positive* dari **155.818** (LR) menjadi **57** (`-99,96%`), tetapi **`68,03%`** bobot Top-10 bergantung pada saldo pasca-transaksi (`newbalance*`).
 - **Catatan klaim `0 duplikat`:** frasa *0 duplikat* pada `report/ml_business_insights.md` **belum diverifikasi** oleh kode `src/ml/*` mana pun (termasuk `ml_ekt02_analysis.py`).
 
@@ -103,7 +103,7 @@ Visualisasi: `report/figures/fig04_kmeans_elbow_silhouette.png`
 
 ### 3.3 Proyeksi 2D PCA (`fig05`)
 
-Berkas `report/ml_pca_sample.csv` (`632.238` byte, `seed=42`, `stratified=True`, `limit_applied=False`) memuat **23.394** titik: seluruh **8.213** *fraud* (`frac=1,0`) dan **15.181** transaksi normal (`frac=0.002361`). Cluster 1 terwakili secara proporsional oleh **13 titik** yang terisolasi di rentang ekstrem (`PC1: -134,53` s.d. `-26,70`; `PC2: +3,33` s.d. `+40,09`), sehingga `fig05` menyajikan panel *full-range* dan *zoom* inti (`PC1 [-12 ; 1,5]`, `PC2 [-12 ; 3,0]`).
+Berkas `report/ml_pca_sample.csv` (`632.238` byte, `seed=42`, `stratified=True`, `limit_applied=False`) memuat **23.394** titik: seluruh **8.213** *fraud* (`frac=1,0`) dan **15.181** transaksi normal (`frac=0,002361`). Cluster 1 terwakili secara proporsional oleh **13 titik** yang terisolasi di rentang ekstrem (`PC1: -134,53` s.d. `-26,70`; `PC2: +3,33` s.d. `+40,09`), sehingga `fig05` menyajikan panel *full-range* dan *zoom* inti (`PC1 [-12 ; 1,5]`, `PC2 [-12 ; 3,0]`).
 
 Visualisasi: `report/figures/fig05_pca_2d_clusters_and_fraud.png`
 
@@ -152,7 +152,7 @@ Visualisasi: `report/figures/fig06_cluster_simpson_paradox_profile.png`
 
 ### 4.1 Konfigurasi Pipeline & Hyperparameter Pemenang
 
-- **Feature pipeline (`src/ml/fraud_classification.py`):** `StringIndexer(inputCol='type', handleInvalid='keep')` → `OneHotEncoder` (*default* `dropLast=True`; karena `StringIndexer` memakai `handleInvalid='keep'`, slot indeks ke-5 `__unknown` yang dibuang sehingga seluruh 5 tipe termasuk `DEBIT` tetap direpresentasikan, `numFeatures=17`) → `VectorAssembler` (`typeVec` + 12 fitur numerik) → `StandardScaler(withMean=False, withStd=True)`.
+- **Feature pipeline (`src/ml/fraud_classification.py`):** `StringIndexer(inputCol='type', handleInvalid='keep')` → `OneHotEncoder` (*default* `dropLast=True`; karena `labelsArray` memuat 5 tipe valid dan `categorySizes=[[6]]`, slot kategori ke-6 (indeks ke-5, untuk nilai *unseen/invalid* akibat `handleInvalid='keep'`) yang dibuang sehingga seluruh 5 tipe termasuk `DEBIT` tetap direpresentasikan, `numFeatures=17`) → `VectorAssembler` (`typeVec` + 12 fitur numerik; catatan: `dayOfMonth = floor(step / 24)` berbasis `0`, rentang `0–30` untuk `step` `1..743`, bukan tanggal kalender `1..31`) → `StandardScaler(withMean=False, withStd=True)`.
 - **Pembobotan kelas & split:** `weight_normal = 0,5006`, `weight_fraud = 387,3505`; `randomSplit([0.8, 0.2], seed=42)` menghasilkan *test set* **`1.272.154`** baris (`19,99%` populasi; **`1.592`** *fraud*, **`1.270.562`** normal).
 - **Tuning:** `TrainValidationSplit(trainRatio=0.8, seed=42)` dengan evaluator `areaUnderPR`. Grid LR: `maxIter=40`, `regParam=[0.01, 0.1]`, `elasticNetParam=[0.0, 0.5]`. Grid RF: `numTrees=[30, 50]`, `maxDepth=[6, 10]`.
 - **Hyperparameter pemenang (`models/best_fraud_model`):** `RandomForestClassificationModel` dengan **`numTrees=30`**, **`maxDepth=10`**, **`seed=42`**, `weightCol=classWeight`. Karena `maxDepth=10` menyentuh batas atas grid, kedalaman `> 10` belum dieksplorasi.
@@ -202,8 +202,8 @@ Visualisasi: `report/figures/fig08_rf_feature_importance.png`
 4. **Kebocoran fitur pasca-transaksi (`68,03%` Top-10):** valid untuk deteksi *post-transaction* / audit historis, tetapi untuk pemblokiran *real-time pre-authorization* fitur berbasis `newbalance*` wajib diganti dengan fitur historis akun pra-transaksi (mis. *velocity*, agregasi jendela waktu).
 5. **Konvergensi K-Means (`maxIter=20`):** seluruh `k=2..6` menyentuh batas *default* `maxIter=20`; uji ulang `maxIter` lebih tinggi bila ingin menjamin stabilitas *centroid*.
 6. **Perbedaan `StandardScaler` & runtime Docker:** klasifikasi memakai `withMean=False` sedangkan clustering memakai `withMean=True`. Eksekusi Docker mencatat absennya `libblas.so.3`/`liblapack.so.3` (*fallback* JVM murni), peringatan `NativeCodeLoader`, dan `FutureWarning` `pandas >= 3.0.0`.
-7. **Catatan tinjauan PR #10 (`.gitignore`):** di `main:.gitignore` aturan `models/*` dan `!models/.gitkeep` sudah ada; baris `models/` di paling bawah yang dihapus pada `8495b7d` (`fix/ml-gitignore-clustering`) bersifat redundan sehingga artefak model biner tetap terabaikan dan `!models/.gitkeep` tetap berfungsi.
-8. **Hal yang belum terverifikasi:** klaim *0 duplikat* di `ml_business_insights.md`, penyebab level-baris 22 transaksi non-`TRANSFER` di Cluster 1, efek `maxIter > 20`, serta kesesuaian `data/processed/paysim_split` vs `data/processed/paysim`.
+7. **Catatan tinjauan PR #10 (`.gitignore`):** di `.gitignore` saat ini aturan `models/*` (`L252`) dan `!models/.gitkeep` (`L253`) tertutup oleh baris `models/` di paling bawah (`L267`) yang mengabaikan direktori `models/` secara penuh (selain itu file fisik `models/.gitkeep` saat ini tidak ada di disk). Penghapusan baris `models/` pada `8495b7d` (`fix/ml-gitignore-clustering`) membuat `!models/.gitkeep` **kembali berfungsi** (jika file `models/.gitkeep` tersedia), sementara artefak model biner di dalam `models/` tetap terabaikan oleh `models/*`.
+8. **Hal yang belum terverifikasi:** klaim *0 duplikat* di `ml_business_insights.md`, penyebab level-baris 22 transaksi non-`TRANSFER` di Cluster 1, efek `maxIter > 20`, serta kesamaan isi/tipe data `data/processed/paysim_split` vs `data/processed/paysim` (keduanya sama-sama memuat **6.362.620** baris; `paysim_split` memiliki 11 kolom dari commit `d5c2c3e` oleh `zainiqbalsaputra-ux`, total `311.149.005` B / `~296,73 MiB`, dengan `part-00004` dan `part-00005` melewati `50 MiB` sehingga perlu koordinasi tim).
 
 ## 6. Inventaris Artefak & Waktu Eksekusi
 
