@@ -203,7 +203,7 @@ for rect, rv in zip(b2, t_rate):
     axes[2].text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.018, f"{rv:.4f}%", ha="center", va="bottom", fontsize=7.5)
 
 fig.suptitle(
-    f"Distribusi Fraud Berdasarkan Tipe Transaksi ? Uji Chi-Square: chi2 = {chi['statistic']:,.2f}, df = {chi['degreesOfFreedom']}, {p_label}",
+    f"Distribusi Fraud Berdasarkan Tipe Transaksi — Uji Chi-Square: chi2 = {chi['statistic']:,.2f}, df = {chi['degreesOfFreedom']}, {p_label}",
     fontsize=11.0, fontweight="bold", y=1.03,
 )
 fig.text(
@@ -349,7 +349,7 @@ ax.set_xlim(-140, 6)
 ax.set_ylim(-30, 44)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
-ax.set_title("Cluster K-Means (k = 4) ? Rentang Penuh")
+ax.set_title("Cluster K-Means (k = 4) — Rentang Penuh")
 ax.legend(loc="upper left", fontsize=7.4, markerscale=1.0)
 
 # Panel (0,1): Zoomed core by cluster
@@ -367,7 +367,7 @@ ax.set_xlim(z_x0, z_x1)
 ax.set_ylim(z_y0, z_y1)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
-ax.set_title(f"Cluster K-Means ? Zoom Inti ({n_out_all} titik di luar frame)")
+ax.set_title(f"Cluster K-Means — Zoom Inti ({n_out_all} titik di luar frame)")
 ax.legend(loc="lower left", fontsize=7.6)
 
 # Panel (1,0): Full range Fraud vs Normal
@@ -382,7 +382,7 @@ ax.set_xlim(-140, 6)
 ax.set_ylim(-30, 44)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
-ax.set_title("Overlay Label Fraud vs Normal ? Rentang Penuh")
+ax.set_title("Overlay Label Fraud vs Normal — Rentang Penuh")
 ax.legend(loc="upper left", fontsize=7.6)
 
 # Panel (1,1): Zoomed core Fraud vs Normal
@@ -395,7 +395,7 @@ ax.set_xlim(z_x0, z_x1)
 ax.set_ylim(z_y0, z_y1)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
-ax.set_title(f"Overlay Fraud vs Normal ? Zoom Inti ({n_out_fraud} fraud di luar frame)")
+ax.set_title(f"Overlay Fraud vs Normal — Zoom Inti ({n_out_fraud} fraud di luar frame)")
 ax.legend(loc="lower left", fontsize=7.6)
 
 samp = data["sampling_metadata"]
@@ -434,7 +434,7 @@ for i, cid in enumerate(c_ids):
     for j, tp in enumerate(type_order):
         val = agg_ct.get((cid, tp))
         if val is None or val[0] == 0:
-            text_mat[i][j] = "?"
+            text_mat[i][j] = "—"
         else:
             ttx, ftx = val
             rp = 100.0 * ftx / ttx
@@ -543,8 +543,8 @@ def draw_cm(ax, m, title):
             ax.text(j, i, f"{tags[i][j]} = {raw_v:,}\n({pct:.2f}% baris)", ha="center", va="center", fontsize=8.4, color=tc, fontweight="bold")
 
 
-draw_cm(axes[1], lr_m, "Confusion Matrix ? LR (Tuned)")
-draw_cm(axes[2], rf_m, "Confusion Matrix ? RF (Tuned)")
+draw_cm(axes[1], lr_m, "Confusion Matrix — LR (Tuned)")
+draw_cm(axes[2], rf_m, "Confusion Matrix — RF (Tuned)")
 
 fig.suptitle("Evaluasi Model Supervised MLlib (Class Weight, TrainValidationSplit 80/20, randomSplit 80/20 seed=42)", fontsize=10.8, fontweight="bold", y=1.03)
 fig.text(
@@ -581,7 +581,7 @@ for rect, v in zip(bars_f, fi_vals):
 p_post = patches.Patch(color="#DC2626", label=f"Bergantung saldo pasca-transaksi* (Top-10 sum: {post_sum:.2f}%)")
 p_pre = patches.Patch(color="#0284C7", label=f"Tersedia saat/pra-transaksi (Top-10 sum: {pre_sum:.2f}%)")
 ax.legend(handles=[p_post, p_pre], loc="lower right", fontsize=8.3)
-ax.set_title("Top 10 Feature Importances ? Random Forest (numTrees=30, maxDepth=10)", pad=10)
+ax.set_title("Top 10 Feature Importances — Random Forest (numTrees=30, maxDepth=10)", pad=10)
 fig.text(
     0.5, -0.02,
     f"Total Top-10 = {post_sum + pre_sum:.2f}% (fitur lainnya = {100.0 - post_sum - pre_sum:.2f}%). "

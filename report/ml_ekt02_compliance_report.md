@@ -1,4 +1,4 @@
-# Laporan Kepatuhan & Audit Analisis ML (EKT-02) ? Deteksi Fraud PaySim
+# Laporan Kepatuhan & Audit Analisis ML (EKT-02) — Deteksi Fraud PaySim
 
 > **Status dokumen:** Artefak aditif pada *branch* `feat/ml-ekt02-compliance` (tidak mengubah `.gitignore`, `report/ml_business_insights.md`, maupun `src/ml/clustering_pca.py` agar bebas konflik dengan **PR #10**).
 
@@ -50,11 +50,11 @@ Korelasi linear individual terhadap `isFraud` bersifat lemah akibat ketimpangan 
 
 | Pasangan Fitur | Pearson `r` |
 | :--- | ---: |
-| `oldbalanceOrg` ? `newbalanceOrig` | 0,998803 |
-| `oldbalanceDest` ? `newbalanceDest` | 0,976569 |
-| `amount` ? `errorBalanceOrig` | -0,970660 |
-| `amount` ? `amountToOldBalOrigRatio` | 0,817079 |
-| `errorBalanceOrig` ? `amountToOldBalOrigRatio` | -0,808789 |
+| `oldbalanceOrg` ↔ `newbalanceOrig` | 0,998803 |
+| `oldbalanceDest` ↔ `newbalanceDest` | 0,976569 |
+| `amount` ↔ `errorBalanceOrig` | -0,970660 |
+| `amount` ↔ `amountToOldBalOrigRatio` | 0,817079 |
+| `errorBalanceOrig` ↔ `amountToOldBalOrigRatio` | -0,808789 |
 
 **Catatan kontras `errorBalanceOrig`:** meski korelasi linear terhadap `isFraud` sangat rendah (`+0,011283`), fitur ini menjadi **peringkat #1 *feature importance* Random Forest (`32,99%`)**. Diskrepansi saldo besar juga muncul pada transaksi `TRANSFER` normal bernilai ekstrem (seperti Cluster 1 dengan `Avg ErrOrig = -14.856.392,47`), sehingga sinyal *fraud* hanya tertangkap jelas oleh pemisahan non-linear.
 
@@ -89,7 +89,7 @@ Visualisasi: `report/figures/fig03_pca_scree_and_loadings.png`
 
 | `k` | WSSSE | Perubahan WSSSE | Silhouette | Iterasi |
 | :---: | ---: | ---: | ---: | :---: |
-| `2` | 47.949.526,20 | ? | 0,9926 | `20` |
+| `2` | 47.949.526,20 | — | 0,9926 | `20` |
 | `3` | 42.717.026,83 | -5.232.499,37 (-10,91%) | 0,8102 | `20` |
 | `4` | 33.432.040,10 | -9.284.986,73 (-21,74%) | 0,7773 | `20` |
 | `5` | 28.151.565,76 | -5.280.474,34 (-15,79%) | 0,4687 | `20` |
@@ -118,7 +118,7 @@ Visualisasi: `report/figures/fig05_pca_2d_clusters_and_fraud.png`
 | **Cluster 2** | 363.387 (5,71%) | 454 (5,53%) | 0,1249% | 177.317,70 | -335.828,23 | 0,08% |
 | **Cluster 3** | 209.121 (3,29%) | 500 (6,09%) | 0,2391% | 970.937,34 | -976.610,34 | 21,12% |
 
-**Rincian Silang `Cluster ? type ? isDestMerchant` (17 Baris):**
+**Rincian Silang `Cluster × type × isDestMerchant` (17 Baris):**
 
 | Cluster | Tipe | `isDestMerchant` | Total Tx | Fraud | Fraud Rate | Avg Amount |
 | :---: | :--- | :---: | ---: | ---: | ---: | ---: |
@@ -152,7 +152,7 @@ Visualisasi: `report/figures/fig06_cluster_simpson_paradox_profile.png`
 
 ### 4.1 Konfigurasi Pipeline & Hyperparameter Pemenang
 
-- **Feature pipeline (`src/ml/fraud_classification.py`):** `StringIndexer(inputCol='type', handleInvalid='keep')` ? `OneHotEncoder` (*default* `dropLast=True`, sehingga kategori paling jarang `DEBIT` = `41.432` baris menjadi kategori referensi) ? `VectorAssembler` (`typeVec` + 12 fitur numerik) ? `StandardScaler(withMean=False, withStd=True)`.
+- **Feature pipeline (`src/ml/fraud_classification.py`):** `StringIndexer(inputCol='type', handleInvalid='keep')` → `OneHotEncoder` (*default* `dropLast=True`; karena `StringIndexer` memakai `handleInvalid='keep'`, slot indeks ke-5 `__unknown` yang dibuang sehingga seluruh 5 tipe termasuk `DEBIT` tetap direpresentasikan, `numFeatures=17`) → `VectorAssembler` (`typeVec` + 12 fitur numerik) → `StandardScaler(withMean=False, withStd=True)`.
 - **Pembobotan kelas & split:** `weight_normal = 0,5006`, `weight_fraud = 387,3505`; `randomSplit([0.8, 0.2], seed=42)` menghasilkan *test set* **`1.272.154`** baris (`19,99%` populasi; **`1.592`** *fraud*, **`1.270.562`** normal).
 - **Tuning:** `TrainValidationSplit(trainRatio=0.8, seed=42)` dengan evaluator `areaUnderPR`. Grid LR: `maxIter=40`, `regParam=[0.01, 0.1]`, `elasticNetParam=[0.0, 0.5]`. Grid RF: `numTrees=[30, 50]`, `maxDepth=[6, 10]`.
 - **Hyperparameter pemenang (`models/best_fraud_model`):** `RandomForestClassificationModel` dengan **`numTrees=30`**, **`maxDepth=10`**, **`seed=42`**, `weightCol=classWeight`. Karena `maxDepth=10` menyentuh batas atas grid, kedalaman `> 10` belum dieksplorasi.
@@ -169,7 +169,7 @@ Visualisasi: `report/figures/fig06_cluster_simpson_paradox_profile.png`
 | **Weighted F1-Score** | 0,9335 | **1,0000** |
 | **Confusion Matrix** | `TP=1556, FP=155818, FN=36, TN=1114744` | **`TP=1588, FP=57, FN=4, TN=1270505`** |
 
-Tingginya *False Positive* pada Logistic Regression (`155.818`) sejalan dengan kombinasi multikolinearitas ekstrem (`|r| >= 0,97`), bobot kelas *fraud* `~773,7?` dengan ambang *default* `0,5`, serta pola *fraud* yang non-linear. Random Forest memangkas *False Positive* sebesar **`99,96%`** sekaligus menekan *False Negative* dari `36` menjadi `4`.
+Tingginya *False Positive* pada Logistic Regression (`155.818`) sejalan dengan kombinasi multikolinearitas ekstrem (`|r| >= 0,97`), rasio bobot kelas *fraud* `~773,7×` (387,3505 vs 0,5006) dengan ambang *default* `0,5`, serta pola *fraud* yang non-linear. Random Forest memangkas *False Positive* sebesar **`99,96%`** sekaligus menekan *False Negative* dari `36` menjadi `4`.
 
 Visualisasi: `report/figures/fig07_supervised_model_comparison.png`
 
@@ -196,13 +196,13 @@ Visualisasi: `report/figures/fig08_rf_feature_importance.png`
 
 ## 5. Keterbatasan Metodologis, Risiko Validasi & Rekomendasi
 
-1. **Bobot kelas dihitung sebelum *split* (`fraud_classification.py` baris `044?061`):** perbaikan produksi perlu menghitung bobot kelas hanya dari `train_df`.
+1. **Bobot kelas dihitung sebelum *split* (`fraud_classification.py` baris `044–059`, `randomSplit` di `061`):** perbaikan produksi perlu menghitung bobot kelas hanya dari `train_df`.
 2. **Split acak pada data berurutan waktu (`step`):** `randomSplit([0.8, 0.2])` mencampur transaksi masa depan dan masa lalu; evaluasi kronologis berbasis `step` disarankan untuk pengujian realistis.
 3. **Skema validasi satu *holdout*:** `TrainValidationSplit` (80/20) bukan *k-fold* `CrossValidator`; eksplorasi `maxDepth > 10` dan kalibrasi *threshold* LR belum dijalankan.
 4. **Kebocoran fitur pasca-transaksi (`68,03%` Top-10):** valid untuk deteksi *post-transaction* / audit historis, tetapi untuk pemblokiran *real-time pre-authorization* fitur berbasis `newbalance*` wajib diganti dengan fitur historis akun pra-transaksi (mis. *velocity*, agregasi jendela waktu).
 5. **Konvergensi K-Means (`maxIter=20`):** seluruh `k=2..6` menyentuh batas *default* `maxIter=20`; uji ulang `maxIter` lebih tinggi bila ingin menjamin stabilitas *centroid*.
 6. **Perbedaan `StandardScaler` & runtime Docker:** klasifikasi memakai `withMean=False` sedangkan clustering memakai `withMean=True`. Eksekusi Docker mencatat absennya `libblas.so.3`/`liblapack.so.3` (*fallback* JVM murni), peringatan `NativeCodeLoader`, dan `FutureWarning` `pandas >= 3.0.0`.
-7. **Catatan tinjauan PR #10 (`.gitignore`):** PR #10 terdeteksi menghapus baris `models/` dari `.gitignore` ? perlu ditinjau bersama Zain sebelum *merge* agar direktori model biner tidak ikut ter-*commit* secara tidak sengaja.
+7. **Catatan tinjauan PR #10 (`.gitignore`):** di `main:.gitignore` aturan `models/*` dan `!models/.gitkeep` sudah ada; baris `models/` di paling bawah yang dihapus pada `8495b7d` (`fix/ml-gitignore-clustering`) bersifat redundan sehingga artefak model biner tetap terabaikan dan `!models/.gitkeep` tetap berfungsi.
 8. **Hal yang belum terverifikasi:** klaim *0 duplikat* di `ml_business_insights.md`, penyebab level-baris 22 transaksi non-`TRANSFER` di Cluster 1, efek `maxIter > 20`, serta kesesuaian `data/processed/paysim_split` vs `data/processed/paysim`.
 
 ## 6. Inventaris Artefak & Waktu Eksekusi
@@ -222,14 +222,14 @@ Visualisasi: `report/figures/fig08_rf_feature_importance.png`
 
 | Berkas | Ukuran | Dimensi (`px`) |
 | :--- | ---: | :---: |
-| `report/figures/fig01_pearson_correlation_heatmap.png` | 257.189 B (251,2 KiB) | `1907?1544` |
-| `report/figures/fig02_type_fraud_and_chisquare.png` | 127.788 B (124,8 KiB) | `2156?958` |
-| `report/figures/fig03_pca_scree_and_loadings.png` | 189.492 B (185,1 KiB) | `2083?1018` |
-| `report/figures/fig04_kmeans_elbow_silhouette.png` | 172.358 B (168,3 KiB) | `1951?986` |
-| `report/figures/fig05_pca_2d_clusters_and_fraud.png` | 574.041 B (560,6 KiB) | `2185?1950` |
-| `report/figures/fig06_cluster_simpson_paradox_profile.png` | 193.622 B (189,1 KiB) | `2266?1024` |
-| `report/figures/fig07_supervised_model_comparison.png` | 160.606 B (156,8 KiB) | `2187?976` |
-| `report/figures/fig08_rf_feature_importance.png` | 115.372 B (112,7 KiB) | `1943?988` |
+| `report/figures/fig01_pearson_correlation_heatmap.png` | 257.189 B (251,2 KiB) | `1907×1544` |
+| `report/figures/fig02_type_fraud_and_chisquare.png` | 128.137 B (125,1 KiB) | `2156×958` |
+| `report/figures/fig03_pca_scree_and_loadings.png` | 189.492 B (185,1 KiB) | `2083×1018` |
+| `report/figures/fig04_kmeans_elbow_silhouette.png` | 172.358 B (168,3 KiB) | `1951×986` |
+| `report/figures/fig05_pca_2d_clusters_and_fraud.png` | 573.448 B (560,0 KiB) | `2185×1950` |
+| `report/figures/fig06_cluster_simpson_paradox_profile.png` | 192.830 B (188,3 KiB) | `2266×1024` |
+| `report/figures/fig07_supervised_model_comparison.png` | 160.505 B (156,7 KiB) | `2187×976` |
+| `report/figures/fig08_rf_feature_importance.png` | 115.129 B (112,4 KiB) | `1943×988` |
 
 ### 6.3 Artefak Data & Skrip Pendukung
 
