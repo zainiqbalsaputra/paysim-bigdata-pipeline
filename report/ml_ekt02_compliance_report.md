@@ -9,7 +9,7 @@
 - **Kualitas nilai hilang:** **`0`** NULL/NaN di seluruh 9 kolom wajib yang diperiksa `src/ml/ml_ekt02_analysis.py`.
 - **Kesesuaian model klaster tersimpan:** `pca_ev_max_abs_diff_vs_fresh = 0.0` (`pca_matches_fresh_tol_1e5 = True`, dibandingkan pada *explained variance* yang dibulatkan 6 desimal), membuktikan distribusi fitur sesuai dengan `models/pca_kmeans_model`.
 - **Temuan utama:** (1) 100% kasus *fraud* hanya terjadi pada `TRANSFER` dan `CASH_OUT`; (2) agregat klaster lama menyamarkan *Simpson's paradox* kritis pada Cluster 2 (`TRANSFER`: **`454/472` = `96,19%`** *fraud*); (3) tiga pasangan fitur mengalami multikolinearitas ekstrem (`|r| >= 0,97`); (4) **Random Forest (`numTrees=30`, `maxDepth=10`)** menurunkan *False Positive* dari **155.818** (LR) menjadi **57** (`-99,96%`), tetapi **`68,03%`** bobot Top-10 bergantung pada saldo pasca-transaksi (`newbalance*`).
-- **Catatan klaim `0 duplikat`:** frasa *0 duplikat* pada `report/ml_business_insights.md` **belum diverifikasi** oleh kode `src/ml/*` mana pun (termasuk `ml_ekt02_analysis.py`).
+- **Catatan klaim `0 duplikat`:** hasil `0 duplikat`, `0 missing` (11 kolom), dan `0 invalid` pada `data/processed/paysim` **sudah terverifikasi di notebook batch** (`notebooks/PaySim_Data_Engineering_Batch_Presentation.ipynb`, Cell 08, eksekusi 14 Des 2026), tetapi **belum diverifikasi oleh skrip `src/ml/*` mana pun** (termasuk `ml_ekt02_analysis.py`); Cell 08 juga belum memeriksa `isnan` maupun *outlier*.
 
 ## 2. Analisis Statistik Eksploratif (Chi-Square & Korelasi Pearson)
 
@@ -156,6 +156,7 @@ Visualisasi: `report/figures/fig06_cluster_simpson_paradox_profile.png`
 - **Pembobotan kelas & split:** `weight_normal = 0,5006`, `weight_fraud = 387,3505`; `randomSplit([0.8, 0.2], seed=42)` menghasilkan *test set* **`1.272.154`** baris (`19,99%` populasi; **`1.592`** *fraud*, **`1.270.562`** normal).
 - **Tuning:** `TrainValidationSplit(trainRatio=0.8, seed=42)` dengan evaluator `areaUnderPR`. Grid LR: `maxIter=40`, `regParam=[0.01, 0.1]`, `elasticNetParam=[0.0, 0.5]`. Grid RF: `numTrees=[30, 50]`, `maxDepth=[6, 10]`.
 - **Hyperparameter pemenang (`models/best_fraud_model`):** `RandomForestClassificationModel` dengan **`numTrees=30`**, **`maxDepth=10`**, **`seed=42`**, `weightCol=classWeight`. Karena `maxDepth=10` menyentuh batas atas grid, kedalaman `> 10` belum dieksplorasi.
+- **Catatan kelengkapan log training:** `report/ml_classification_report.txt` belum mencatat hyperparameter pemenang Logistic Regression maupun durasi *training* LR/RF (durasi yang tercatat baru `src/ml/ml_ekt02_analysis.py` pada Bagian 6.1).
 
 ### 4.2 Perbandingan Metrik & Confusion Matrix (`fig07`)
 
@@ -170,6 +171,11 @@ Visualisasi: `report/figures/fig06_cluster_simpson_paradox_profile.png`
 | **Confusion Matrix** | `TP=1556, FP=155818, FN=36, TN=1114744` | **`TP=1588, FP=57, FN=4, TN=1270505`** |
 
 Tingginya *False Positive* pada Logistic Regression (`155.818`) sejalan dengan kombinasi multikolinearitas ekstrem (`|r| >= 0,97`), rasio bobot kelas *fraud* `~773,7×` (387,3505 vs 0,5006) dengan ambang *default* `0,5`, serta pola *fraud* yang non-linear. Random Forest memangkas *False Positive* sebesar **`99,96%`** sekaligus menekan *False Negative* dari `36` menjadi `4`.
+
+**Mengapa akurasi saja tidak cukup (ketimpangan kelas ekstrem):**
+- Pada *test set* (`1.272.154` tx: `1.270.562` normal vs `1.592` *fraud*), model naif yang selalu memprediksi **normal (`0`)** langsung mencapai akurasi **`99,87%`** (`1.270.562 / 1.272.154`), padahal gagal menangkap satu pun kasus *fraud* (`Recall = 0,00%`, `F1 Fraud = 0,0000`).
+- **Logistic Regression (Tuned)** justru memperoleh akurasi **`87,75%`** (`(1.556 + 1.114.744) / 1.272.154`, lebih rendah dari tebakan selalu normal) dan `Weighted F1 = 0,9335` yang tampak tinggi karena didominasi kelas normal, sementara **`99,01%`** alarm *fraud*-nya keliru (`155.818 / 157.374`; `Precision = 0,99%`, `F1 Fraud = 0,0196`).
+- **Random Forest (Tuned)** mencapai akurasi **`99,9952%`** (`1.272.093 / 1.272.154`), tetapi keunggulan sesungguhnya wajib dibuktikan oleh **PR-AUC (`0,9936`)**, **Fraud Precision (`96,53%`)**, **Fraud Recall (`99,75%`)**, dan **Fraud F1 (`0,9812`)** yang tidak tertutupi dominasi kelas mayoritas.
 
 Visualisasi: `report/figures/fig07_supervised_model_comparison.png`
 
@@ -203,7 +209,7 @@ Visualisasi: `report/figures/fig08_rf_feature_importance.png`
 5. **Konvergensi K-Means (`maxIter=20`):** seluruh `k=2..6` menyentuh batas *default* `maxIter=20`; uji ulang `maxIter` lebih tinggi bila ingin menjamin stabilitas *centroid*.
 6. **Perbedaan `StandardScaler` & runtime Docker:** klasifikasi memakai `withMean=False` sedangkan clustering memakai `withMean=True`. Eksekusi Docker mencatat absennya `libblas.so.3`/`liblapack.so.3` (*fallback* JVM murni), peringatan `NativeCodeLoader`, dan `FutureWarning` `pandas >= 3.0.0`.
 7. **Catatan tinjauan PR #10 (`.gitignore`):** di `.gitignore` saat ini aturan `models/*` (`L252`) dan `!models/.gitkeep` (`L253`) tertutup oleh baris `models/` di paling bawah (`L267`) yang mengabaikan direktori `models/` secara penuh (selain itu file fisik `models/.gitkeep` saat ini tidak ada di disk). Penghapusan baris `models/` pada `8495b7d` (`fix/ml-gitignore-clustering`) membuat `!models/.gitkeep` **kembali berfungsi** (jika file `models/.gitkeep` tersedia), sementara artefak model biner di dalam `models/` tetap terabaikan oleh `models/*`.
-8. **Hal yang belum terverifikasi:** klaim *0 duplikat* di `ml_business_insights.md`, penyebab level-baris 22 transaksi non-`TRANSFER` di Cluster 1, efek `maxIter > 20`, serta kesamaan isi/tipe data `data/processed/paysim_split` vs `data/processed/paysim` (keduanya sama-sama memuat **6.362.620** baris; `paysim_split` memiliki 11 kolom dari commit `d5c2c3e` oleh `zainiqbalsaputra-ux`, total `311.149.005` B / `~296,73 MiB`, dengan `part-00004` dan `part-00005` melewati `50 MiB` sehingga perlu koordinasi tim).
+8. **Hal yang belum terverifikasi & sinkronisasi lintas komponen:** klaim `0 duplikat` sudah terverifikasi di notebook batch Cell 08 (14 Des 2026) tetapi belum di `src/ml/*` (dan Cell 08 belum memeriksa `isnan`/*outlier*). Penyebab level-baris `22` transaksi non-`TRANSFER` di Cluster 1 dan efek `maxIter > 20` masih perlu uji lanjut. `data/processed/paysim_split` (`origin/main` `89e967d`, PR `#8` commit `d5c2c3e`, `6` file Parquet) berukuran **`311.149.005` B (`296,73 MiB`)** dengan `part-00004` (`+164 B`) dan `part-00005` (`+201.086 B`) melewati `50 MiB`; PR `#9` (`origin/feature/data-ingestion-batch` `7fea13b`) menambahkan `account_profile_split` (`3` file, **`185.757.569` B / `177,15 MiB`**, ketiganya `> 50 MiB`, gabungan **`496.906.574` B / `473,89 MiB`**) sehingga bertabrakan dengan larangan dataset besar EKT-02 dan `.gitignore` (`data/processed/*`). Selain itu, ekspor PyArrow `src/ingestion/ingest_paysim.py` menghasilkan `step`, `isFraud`, dan `isFlaggedFraud` bertipe `long` (`int64`) di notebook batch Cell 06 (berbeda dari `IntegerType` Spark), dan `build_account_profile.py` memakai batas historis `step <= 355` (`quantile_cont(step, 0.8)`) sehingga data streaming maupun evaluasi kronologis wajib memakai `step > 355`.
 
 ## 6. Inventaris Artefak & Waktu Eksekusi
 
@@ -224,12 +230,12 @@ Visualisasi: `report/figures/fig08_rf_feature_importance.png`
 | :--- | ---: | :---: |
 | `report/figures/fig01_pearson_correlation_heatmap.png` | 257.189 B (251,2 KiB) | `1907×1544` |
 | `report/figures/fig02_type_fraud_and_chisquare.png` | 128.137 B (125,1 KiB) | `2156×958` |
-| `report/figures/fig03_pca_scree_and_loadings.png` | 189.492 B (185,1 KiB) | `2083×1018` |
+| `report/figures/fig03_pca_scree_and_loadings.png` | 190.227 B (185,8 KiB) | `2083×1018` |
 | `report/figures/fig04_kmeans_elbow_silhouette.png` | 172.358 B (168,3 KiB) | `1951×986` |
-| `report/figures/fig05_pca_2d_clusters_and_fraud.png` | 573.448 B (560,0 KiB) | `2185×1950` |
+| `report/figures/fig05_pca_2d_clusters_and_fraud.png` | 545.842 B (533,0 KiB) | `2185×1978` |
 | `report/figures/fig06_cluster_simpson_paradox_profile.png` | 192.830 B (188,3 KiB) | `2266×1024` |
-| `report/figures/fig07_supervised_model_comparison.png` | 160.505 B (156,7 KiB) | `2187×976` |
-| `report/figures/fig08_rf_feature_importance.png` | 115.129 B (112,4 KiB) | `1943×988` |
+| `report/figures/fig07_supervised_model_comparison.png` | 158.527 B (154,8 KiB) | `2352×1013` |
+| `report/figures/fig08_rf_feature_importance.png` | 115.661 B (113,0 KiB) | `1943×988` |
 
 ### 6.3 Artefak Data & Skrip Pendukung
 

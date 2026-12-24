@@ -236,10 +236,13 @@ ax1.set_ylabel("Explained Variance (%)")
 ax1.set_ylim(0, 92)
 ax1.set_title("PCA Scree & Variansi Kumulatif (k = 5)")
 ax1.grid(axis="x", visible=False)
-for rect, v in zip(bars, ev):
-    ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 1.2, f"{v:.2f}%", ha="center", va="bottom", fontsize=8.0, color="#0369A1")
+for idx_b, (rect, v) in enumerate(zip(bars, ev)):
+    if idx_b == 0:
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() - 2.2, f"{v:.2f}%", ha="center", va="top", fontsize=7.8, color="white", fontweight="bold")
+    else:
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 1.2, f"{v:.2f}%", ha="center", va="bottom", fontsize=8.0, color="#0369A1")
 for xi, cv in zip(xp, cum_ev):
-    ax1.text(xi, cv + 2.4, f"{cv:.2f}%", ha="center", va="bottom", fontsize=7.8, color="#B91C1C", fontweight="bold")
+    ax1.text(xi, cv + 2.6, f"{cv:.2f}%", ha="center", va="bottom", fontsize=7.8, color="#B91C1C", fontweight="bold")
 ax1.legend(loc="center right")
 
 ax2.grid(False)
@@ -345,12 +348,12 @@ for cid in cl_draw_order:
     ax.scatter(pc1[m], pc2[m], label=f"C{cid} (sampel={int(m.sum()):,}; total={cl_totals_map[cid]:,})", **kw)
 rect_z = patches.Rectangle((z_x0, z_y0), z_x1 - z_x0, z_y1 - z_y0, fill=False, edgecolor="#DC2626", linestyle="--", linewidth=1.3, label="Area zoom")
 ax.add_patch(rect_z)
-ax.set_xlim(-140, 6)
-ax.set_ylim(-30, 44)
+ax.set_xlim(-144, 6)
+ax.set_ylim(-30, 46)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
 ax.set_title("Cluster K-Means (k = 4) — Rentang Penuh")
-ax.legend(loc="upper left", fontsize=7.4, markerscale=1.0)
+ax.legend(loc="lower left", fontsize=7.4, markerscale=1.0)
 
 # Panel (0,1): Zoomed core by cluster
 ax = axes[0, 1]
@@ -368,7 +371,7 @@ ax.set_ylim(z_y0, z_y1)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
 ax.set_title(f"Cluster K-Means — Zoom Inti ({n_out_all} titik di luar frame)")
-ax.legend(loc="lower left", fontsize=7.6)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.2, frameon=True)
 
 # Panel (1,0): Full range Fraud vs Normal
 ax = axes[1, 0]
@@ -378,12 +381,12 @@ ax.scatter(pc1[m0], pc2[m0], s=5, color="#94A3B8", alpha=0.22, label=f"Normal (s
 ax.scatter(pc1[m1], pc2[m1], s=8, color="#DC2626", alpha=0.50, label=f"Fraud (semua={int(m1.sum()):,})", rasterized=True)
 rect_z2 = patches.Rectangle((z_x0, z_y0), z_x1 - z_x0, z_y1 - z_y0, fill=False, edgecolor="#111827", linestyle="--", linewidth=1.3, label="Area zoom")
 ax.add_patch(rect_z2)
-ax.set_xlim(-140, 6)
-ax.set_ylim(-30, 44)
+ax.set_xlim(-144, 6)
+ax.set_ylim(-30, 46)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
 ax.set_title("Overlay Label Fraud vs Normal — Rentang Penuh")
-ax.legend(loc="upper left", fontsize=7.6)
+ax.legend(loc="lower left", fontsize=7.6)
 
 # Panel (1,1): Zoomed core Fraud vs Normal
 ax = axes[1, 1]
@@ -396,17 +399,17 @@ ax.set_ylim(z_y0, z_y1)
 ax.set_xlabel("PC1 (29.01%)")
 ax.set_ylabel("PC2 (18.09%)")
 ax.set_title(f"Overlay Fraud vs Normal — Zoom Inti ({n_out_fraud} fraud di luar frame)")
-ax.legend(loc="lower left", fontsize=7.6)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.2, frameon=True)
 
 samp = data["sampling_metadata"]
 fig.suptitle("Proyeksi 2D PCA (PC1 vs PC2 = 47.10% Variansi): Segmentasi Cluster & Sebaran Fraud", fontsize=11.4, fontweight="bold", y=1.01)
 fig.text(
-    0.5, -0.015,
+    0.5, -0.03,
     f"Sampel terstratifikasi tanpa limit (seed={samp['seed']}): {samp['fraud_sampled']:,} fraud (100%) + {samp['normal_sampled']:,} normal (frac={samp['normal_fraction']}). "
     "Cluster 1 terisolasi jauh di kuadran kiri-atas (ekstrem nominal); fraud bertumpuk pada inti Cluster 0, 2, dan 3.",
     ha="center", fontsize=8.0, color="#475569",
 )
-fig.subplots_adjust(wspace=0.20, hspace=0.28)
+fig.subplots_adjust(wspace=0.20, hspace=0.50)
 save_fig(fig, "fig05_pca_2d_clusters_and_fraud.png")
 
 # ---------------------------------------------------------
@@ -505,23 +508,24 @@ metric_names = ["ROC-AUC", "PR-AUC", "Fraud\nPrecision", "Fraud\nRecall", "Fraud
 lr_vals = [lr_m["roc_auc"], lr_m["pr_auc"], lr_m["precision"], lr_m["recall"], lr_m["f1_fraud"]]
 rf_vals = [rf_m["roc_auc"], rf_m["pr_auc"], rf_m["precision"], rf_m["recall"], rf_m["f1_fraud"]]
 
-fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.8), gridspec_kw={"width_ratios": [1.35, 1.0, 1.0]})
+fig, axes = plt.subplots(1, 3, figsize=(15.8, 5.0), gridspec_kw={"width_ratios": [1.6, 1.0, 1.0]})
 
 xm = np.arange(len(metric_names))
-w = 0.36
+w = 0.38
 bl = axes[0].bar(xm - w / 2, lr_vals, width=w, color="#64748B", label="Logistic Regression (Tuned)")
 br = axes[0].bar(xm + w / 2, rf_vals, width=w, color="#0F766E", label="Random Forest (Tuned)")
 axes[0].set_xticks(xm)
 axes[0].set_xticklabels(metric_names)
-axes[0].set_ylim(0, 1.15)
+axes[0].set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+axes[0].set_ylim(0, 1.26)
 axes[0].set_ylabel("Skor Evaluasi")
 axes[0].set_title("Perbandingan Metrik (Test Set = 1.272.154)")
 axes[0].grid(axis="x", visible=False)
 for rect, v in zip(bl, lr_vals):
-    axes[0].text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=6.9, color="#334155")
+    axes[0].text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.018, f"{v:.3f}", ha="center", va="bottom", fontsize=6.6, color="#334155")
 for rect, v in zip(br, rf_vals):
-    axes[0].text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=6.9, color="#0F766E", fontweight="bold")
-axes[0].legend(loc="upper left", fontsize=7.6)
+    axes[0].text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.018, f"{v:.3f}", ha="center", va="bottom", fontsize=6.6, color="#0F766E", fontweight="bold")
+axes[0].legend(loc="upper center", ncol=2, fontsize=6.9, frameon=True, columnspacing=1.0, handletextpad=0.5)
 
 
 def draw_cm(ax, m, title):
@@ -533,14 +537,15 @@ def draw_cm(ax, m, title):
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["Pred Normal (0)", "Pred Fraud (1)"])
     ax.set_yticks([0, 1])
-    ax.set_yticklabels(["Aktual Normal (0)", "Aktual Fraud (1)"])
+    ax.set_yticklabels(["Aktual\nNormal (0)", "Aktual\nFraud (1)"])
     ax.set_title(title)
     for i in range(2):
         for j in range(2):
             pct = row_pct[i, j]
             raw_v = int(mat_raw[i, j])
             tc = "white" if pct >= 55 else "#0F172A"
-            ax.text(j, i, f"{tags[i][j]} = {raw_v:,}\n({pct:.2f}% baris)", ha="center", va="center", fontsize=8.4, color=tc, fontweight="bold")
+            pct_str = f"{pct:.4f}%" if (0 < pct < 0.01 or 99.99 < pct < 100) else f"{pct:.2f}%"
+            ax.text(j, i, f"{tags[i][j]} = {raw_v:,}\n({pct_str} baris)", ha="center", va="center", fontsize=8.4, color=tc, fontweight="bold")
 
 
 draw_cm(axes[1], lr_m, "Confusion Matrix — LR (Tuned)")
@@ -553,7 +558,7 @@ fig.text(
     "Catatan: bobot kelas dihitung pra-split dan split acak belum kronologis berdasarkan step.",
     ha="center", fontsize=8.0, color="#475569",
 )
-fig.subplots_adjust(wspace=0.30)
+fig.subplots_adjust(wspace=0.40)
 save_fig(fig, "fig07_supervised_model_comparison.png")
 
 # ---------------------------------------------------------
@@ -570,7 +575,8 @@ fig, ax = plt.subplots(figsize=(10.2, 5.4))
 yf = np.arange(len(fi_names))
 bars_f = ax.barh(yf, fi_vals, color=fi_colors, height=0.64)
 ax.set_yticks(yf)
-ax.set_yticklabels([f"{n}*" if n in post_tx_set else n for n in fi_names])
+fi_labels = ["dayIdx(0-30)" if n == "dayOfMonth" else n for n in fi_names]
+ax.set_yticklabels([f"{lbl}*" if orig in post_tx_set else lbl for orig, lbl in zip(fi_names, fi_labels)])
 ax.invert_yaxis()
 ax.set_xlabel("Feature Importance (%)")
 ax.set_xlim(0, max(fi_vals) * 1.18)
