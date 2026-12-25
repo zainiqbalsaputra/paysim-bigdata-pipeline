@@ -8,7 +8,6 @@ STREAMING_DIRECTORIES = [
     Path("data/streaming/source"),
     Path("data/streaming/output"),
     Path("data/streaming/checkpoint"),
-    Path("data/streaming/dimensions"),
 ]
 
 

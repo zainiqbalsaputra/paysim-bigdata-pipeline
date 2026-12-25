@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import shutil
+import os
 from pathlib import Path
 
 
@@ -13,7 +13,9 @@ def release_files(staging_directory: Path, source_directory: Path, count: int) -
         raise ValueError("--count harus lebih besar dari 0.")
 
     source_directory.mkdir(parents=True, exist_ok=True)
-    source_files = sorted(staging_directory.glob("*.csv"))
+    if staging_directory.resolve() == source_directory.resolve():
+        raise ValueError("Folder staging dan source harus berbeda.")
+    source_files = sorted(staging_directory.glob("*.parquet"))
     released_count = 0
 
     for source_file in source_files[:count]:
@@ -24,7 +26,10 @@ def release_files(staging_directory: Path, source_directory: Path, count: int) -
                 "Jangan lepaskan batch yang sama dua kali."
             )
 
-        shutil.move(str(source_file), str(destination_file))
+        # Rename pada filesystem yang sama memastikan Spark melihat file lengkap.
+        if source_file.stat().st_dev != source_directory.stat().st_dev:
+            raise OSError("Staging dan source harus berada pada filesystem yang sama.")
+        os.rename(source_file, destination_file)
         released_count += 1
 
     return released_count
@@ -32,7 +37,7 @@ def release_files(staging_directory: Path, source_directory: Path, count: int) -
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Melepas file CSV secara bertahap ke folder source streaming."
+        description="Melepas file Parquet secara bertahap ke folder source streaming."
     )
     parser.add_argument(
         "--staging-dir",
