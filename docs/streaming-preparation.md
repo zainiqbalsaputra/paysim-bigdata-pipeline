@@ -19,8 +19,7 @@ data/streaming/
 ├── staging/       # file kecil yang sudah dibuat, tetapi belum dibaca Spark
 ├── source/        # folder yang akan dibaca readStream
 ├── output/        # hasil query streaming
-├── checkpoint/    # state dan checkpoint Structured Streaming
-└── dimensions/    # tabel statis untuk join
+└── checkpoint/    # state dan checkpoint Structured Streaming
 ```
 
 Seluruh isi folder `data/streaming/` diabaikan oleh Git. Jangan masukkan output, checkpoint, atau data hasil simulasi ke GitHub.
@@ -31,7 +30,6 @@ Pastikan enam file Parquet transaksi ada di `data/processed/paysim_split/` dan p
 
 ```powershell
 python src/streaming/setup_streaming_directories.py
-python src/streaming/build_risk_dimension.py
 python src/streaming/prepare_streaming_files.py --rows-per-file 1000 --max-files 3
 ```
 
@@ -61,13 +59,6 @@ Satu file yang dilepas belum otomatis menjamin satu micro-batch; cek output dan 
 
 `punya_profil = true` berarti akun ditemukan dalam profil; `false` berarti tidak ditemukan. Konfirmasi ke Zain bahwa profil hanya memakai riwayat sampai batas 355. Nilai rata-rata profil tidak ditampilkan pada ringkasan kelompok. Kolom step hanya memiliki ketelitian satu jam, sehingga contoh memakai jendela satu jam dan zona waktu UTC. Watermark dua jam mengatur keterlambatan event berdasarkan waktu simulasi, bukan waktu kedatangan file.
 
-## Tabel Dimensi Risiko
+## Tabel Statis untuk Join
 
-File `src/streaming/transaction_type_risk.csv` adalah tabel statis berisi tingkat risiko awal per tipe transaksi. Tabel ini disalin ke `data/streaming/dimensions/` oleh `build_risk_dimension.py`.
-
-Tabel ini dipakai dua kali:
-
-- Zain dapat memakainya untuk join pada analisis batch.
-- Olivia dapat memakainya untuk stream-static join pada Structured Streaming.
-
-Nilai risiko di tabel ini adalah aturan awal untuk demonstrasi. Aturan tersebut harus dijelaskan di laporan dan dapat diperbaiki setelah analisis batch menunjukkan pola fraud yang lebih kuat.
+Streaming menggunakan `data/processed/account_profile/profile.parquet` dari Zain sebagai tabel statis. Kolom `nameOrig` pada transaksi dicocokkan dengan `account_id` pada profil akun.

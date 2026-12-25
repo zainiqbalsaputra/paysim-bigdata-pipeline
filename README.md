@@ -59,7 +59,7 @@ Target awal Zain adalah kebutuhan Checkpoint 1: data sudah menjadi Parquet, clea
 
 Olivia bertanggung jawab membuat transaksi seolah-olah masuk secara bertahap. Fokusnya adalah menyiapkan file-file kecil untuk simulasi, membuat `readStream`, window, watermark, stream-static join, output sink, checkpoint, dan DAG Airflow.
 
-Pekerjaan pendukung Olivia dimulai sejak awal: memahami kolom `step`, menyiapkan folder streaming, membuat tabel dimensi risiko transaksi, dan mendokumentasikan alur streaming. Tabel dimensi tersebut dapat dipakai Zain untuk kebutuhan join pada analisis batch.
+Pekerjaan Olivia mencakup memahami kolom `step`, menyiapkan folder streaming, dan mendokumentasikan alur streaming. Profil akun dari Zain digunakan sebagai tabel statis untuk stream-static join.
 
 Panduan dan perintah persiapan streaming tersedia di [docs/streaming-preparation.md](docs/streaming-preparation.md).
 
@@ -73,7 +73,7 @@ Luthfi mulai dengan memeriksa distribusi `isFraud`, menentukan fitur yang dipaka
 
 1. Zain menyiapkan data bersih dan Parquet.
 2. Olivia dan Luthfi memakai data Parquet tersebut untuk streaming serta machine learning.
-3. Olivia menyediakan tabel dimensi risiko yang dapat dipakai Zain untuk join batch dan Olivia sendiri untuk stream-static join.
+3. Olivia menggabungkan aliran transaksi dengan profil akun dari Zain melalui stream-static join.
 4. Semua anggota menyimpan bukti hasil, memperbarui README bila alur berubah, dan saling review sebelum merge ke `develop`.
 
 ## Teknologi yang Digunakan

@@ -1,6 +1,0 @@
-type,risk_level,risk_reason
-PAYMENT,Rendah,Transaksi pembayaran rutin memiliki risiko awal rendah.
-CASH_IN,Rendah,Penambahan saldo bukan fokus utama deteksi fraud awal.
-DEBIT,Sedang,Transaksi debit perlu dipantau karena mengurangi saldo asal.
-CASH_OUT,Tinggi,Pencairan dana memiliki risiko lebih tinggi untuk dianalisis.
-TRANSFER,Tinggi,Transfer dana memiliki risiko lebih tinggi untuk dianalisis.
