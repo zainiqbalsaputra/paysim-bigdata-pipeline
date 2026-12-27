@@ -1,0 +1,11 @@
+# Siapkan lingkungan terpisah untuk Airflow dan task PySpark.
+FROM apache/airflow:2.10.5-python3.11
+
+# Pasang Java agar Spark dapat berjalan di dalam container.
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+# Pasang pustaka Python yang diperlukan oleh Airflow dan proyek.
+USER airflow
+RUN pip install --no-cache-dir "apache-airflow==2.10.5" "pyspark==4.2.0" pyarrow

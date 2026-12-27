@@ -248,6 +248,9 @@ data/processed/*
 data/streaming/*
 !data/streaming/.gitkeep
 
+# Hasil terpisah setiap eksekusi Airflow
+data/airflow_runs/
+
 # Model artifacts
 models/*
 !models/.gitkeep
