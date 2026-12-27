@@ -1,0 +1,29 @@
+services:
+  airflow:
+    # Bangun lingkungan Airflow dari Dockerfile khusus proyek.
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    environment:
+      # Baca DAG proyek dan jalankan satu task pada satu waktu.
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /app/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: "300"
+      # Batasi penggunaan Spark untuk percobaan di laptop.
+      PYSPARK_SUBMIT_ARGS: "--master local[2] --driver-memory 2g --conf spark.sql.shuffle.partitions=8 pyspark-shell"
+    volumes:
+      # Bagikan folder proyek dan simpan data internal Airflow di volume.
+      - .:/app
+      - paysim_airflow_home:/opt/airflow
+    ports:
+      # Buka halaman Airflow dari localhost:8088 di laptop.
+      - "8088:8080"
+    working_dir: /app
+    # Jalankan layanan Airflow dalam mode standalone untuk pengujian lokal.
+    command: standalone
+
+volumes:
+  paysim_airflow_home:
