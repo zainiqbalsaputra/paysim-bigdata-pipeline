@@ -1,0 +1,34 @@
+PAYSIM FRAUD DETECTION - MLLIB CLASSIFICATION REPORT
+=======================================================
+
+=== EVALUATION: Logistic Regression (Tuned) ===
+ROC-AUC             : 0.9871
+PR-AUC              : 0.3899
+Fraud Precision (1) : 0.0099
+Fraud Recall (1)    : 0.9774
+Fraud F1-Score (1)  : 0.0196
+Weighted F1-Score   : 0.9335
+Confusion Matrix    : TP=1556, FP=155818, FN=36, TN=1114744
+
+=== EVALUATION: Random Forest (Tuned) ===
+ROC-AUC             : 0.9994
+PR-AUC              : 0.9936
+Fraud Precision (1) : 0.9653
+Fraud Recall (1)    : 0.9975
+Fraud F1-Score (1)  : 0.9812
+Weighted F1-Score   : 1.0000
+Confusion Matrix    : TP=1588, FP=57, FN=4, TN=1270505
+
+=== TOP 10 FEATURE IMPORTANCES (RANDOM FOREST) ===
+errorBalanceOrig            : 0.3299
+isAccountDrained            : 0.2623
+amountToOldBalOrigRatio     : 0.1459
+newbalanceOrig              : 0.0781
+oldbalanceOrg               : 0.0570
+amount                      : 0.0403
+type_PAYMENT                : 0.0264
+dayOfMonth                  : 0.0112
+type_CASH_IN                : 0.0103
+errorBalanceDest            : 0.0100
+
+BEST MODEL SAVED: Random Forest (Tuned) -> models/best_fraud_model

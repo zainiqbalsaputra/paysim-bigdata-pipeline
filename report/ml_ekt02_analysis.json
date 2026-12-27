@@ -1,0 +1,747 @@
+{
+  "data_path": "data/processed/paysim",
+  "total_rows": 6362620,
+  "fraud_total": 8213,
+  "normal_total": 6354407,
+  "null_or_nan_counts": {
+    "step": 0,
+    "type": 0,
+    "amount": 0,
+    "nameDest": 0,
+    "oldbalanceOrg": 0,
+    "newbalanceOrig": 0,
+    "oldbalanceDest": 0,
+    "newbalanceDest": 0,
+    "isFraud": 0
+  },
+  "numeric_cols": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "amountToOldBalOrigRatio",
+    "isAccountDrained",
+    "isDestMerchant",
+    "hourOfDay",
+    "dayOfMonth"
+  ],
+  "feature_notes": {
+    "dayOfMonth": "0-indexed simulation day = floor(step / 24), matching existing models/pca_kmeans_model schema; not calendar day-of-month 1..31."
+  },
+  "corr_cols": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "amountToOldBalOrigRatio",
+    "isAccountDrained",
+    "isDestMerchant",
+    "hourOfDay",
+    "dayOfMonth",
+    "label"
+  ],
+  "pearson_matrix_13x13": [
+    [
+      1.0,
+      -0.002762,
+      -0.007861,
+      0.294137,
+      0.459304,
+      -0.97066,
+      -0.189928,
+      0.817079,
+      0.090851,
+      -0.197444,
+      -0.029676,
+      0.023307,
+      0.076688
+    ],
+    [
+      -0.002762,
+      1.0,
+      0.998803,
+      0.066243,
+      0.042029,
+      -0.050502,
+      0.156464,
+      -0.040134,
+      -0.153813,
+      -0.189486,
+      -0.001015,
+      -0.010042,
+      0.010154
+    ],
+    [
+      -0.007861,
+      0.998803,
+      1.0,
+      0.067812,
+      0.041837,
+      -0.056897,
+      0.163161,
+      -0.040582,
+      -0.163882,
+      -0.193915,
+      -0.000858,
+      -0.010288,
+      -0.008148
+    ],
+    [
+      0.294137,
+      0.066243,
+      0.067812,
+      1.0,
+      0.976569,
+      -0.304256,
+      -0.02546,
+      0.307827,
+      -0.033459,
+      -0.231455,
+      -0.001564,
+      0.027752,
+      -0.005885
+    ],
+    [
+      0.459304,
+      0.042029,
+      0.041837,
+      0.976569,
+      1.0,
+      -0.45875,
+      -0.174942,
+      0.437502,
+      -0.00486,
+      -0.238315,
+      -0.006697,
+      0.026128,
+      0.000535
+    ],
+    [
+      -0.97066,
+      -0.050502,
+      -0.056897,
+      -0.304256,
+      -0.45875,
+      1.0,
+      0.14754,
+      -0.808789,
+      -0.032826,
+      0.229066,
+      0.028844,
+      -0.021422,
+      0.011283
+    ],
+    [
+      -0.189928,
+      0.156464,
+      0.163161,
+      -0.02546,
+      -0.174942,
+      0.14754,
+      1.0,
+      -0.153286,
+      -0.092892,
+      -0.068817,
+      0.003105,
+      0.028105,
+      0.05512
+    ],
+    [
+      0.817079,
+      -0.040134,
+      -0.040582,
+      0.307827,
+      0.437502,
+      -0.808789,
+      -0.153286,
+      1.0,
+      -0.077632,
+      -0.092637,
+      -0.004088,
+      0.013816,
+      -0.004915
+    ],
+    [
+      0.090851,
+      -0.153813,
+      -0.163882,
+      -0.033459,
+      -0.00486,
+      -0.032826,
+      -0.092892,
+      -0.077632,
+      1.0,
+      -0.14591,
+      -0.016664,
+      0.01633,
+      0.062091
+    ],
+    [
+      -0.197444,
+      -0.189486,
+      -0.193915,
+      -0.231455,
+      -0.238315,
+      0.229066,
+      -0.068817,
+      -0.092637,
+      -0.14591,
+      1.0,
+      0.011111,
+      0.004595,
+      -0.025697
+    ],
+    [
+      -0.029676,
+      -0.001015,
+      -0.000858,
+      -0.001564,
+      -0.006697,
+      0.028844,
+      0.003105,
+      -0.004088,
+      -0.016664,
+      0.011111,
+      1.0,
+      0.031409,
+      -0.031403
+    ],
+    [
+      0.023307,
+      -0.010042,
+      -0.010288,
+      0.027752,
+      0.026128,
+      -0.021422,
+      0.028105,
+      0.013816,
+      0.01633,
+      0.004595,
+      0.031409,
+      1.0,
+      0.032577
+    ],
+    [
+      0.076688,
+      0.010154,
+      -0.008148,
+      -0.005885,
+      0.000535,
+      0.011283,
+      0.05512,
+      -0.004915,
+      0.062091,
+      -0.025697,
+      -0.031403,
+      0.032577,
+      1.0
+    ]
+  ],
+  "pearson_with_label": [
+    {
+      "feature": "amount",
+      "r": 0.076688
+    },
+    {
+      "feature": "isAccountDrained",
+      "r": 0.062091
+    },
+    {
+      "feature": "errorBalanceDest",
+      "r": 0.05512
+    },
+    {
+      "feature": "dayOfMonth",
+      "r": 0.032577
+    },
+    {
+      "feature": "hourOfDay",
+      "r": -0.031403
+    },
+    {
+      "feature": "isDestMerchant",
+      "r": -0.025697
+    },
+    {
+      "feature": "errorBalanceOrig",
+      "r": 0.011283
+    },
+    {
+      "feature": "oldbalanceOrg",
+      "r": 0.010154
+    },
+    {
+      "feature": "newbalanceOrig",
+      "r": -0.008148
+    },
+    {
+      "feature": "oldbalanceDest",
+      "r": -0.005885
+    },
+    {
+      "feature": "amountToOldBalOrigRatio",
+      "r": -0.004915
+    },
+    {
+      "feature": "newbalanceDest",
+      "r": 0.000535
+    }
+  ],
+  "chi_square_type_vs_label": {
+    "statistic": 22082.5357,
+    "degreesOfFreedom": 4,
+    "pValue": 0.0,
+    "pValue_underflow_zero": true,
+    "indexed_labels": [
+      "CASH_OUT",
+      "PAYMENT",
+      "CASH_IN",
+      "TRANSFER",
+      "DEBIT"
+    ]
+  },
+  "type_contingency": [
+    {
+      "type": "CASH_OUT",
+      "total_tx": 2237500,
+      "fraud_tx": 4116,
+      "fraud_rate_pct": 0.184,
+      "avg_amount": 176273.96
+    },
+    {
+      "type": "PAYMENT",
+      "total_tx": 2151495,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 13057.6
+    },
+    {
+      "type": "CASH_IN",
+      "total_tx": 1399284,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 168920.24
+    },
+    {
+      "type": "TRANSFER",
+      "total_tx": 532909,
+      "fraud_tx": 4097,
+      "fraud_rate_pct": 0.7688,
+      "avg_amount": 910647.01
+    },
+    {
+      "type": "DEBIT",
+      "total_tx": 41432,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 5483.67
+    }
+  ],
+  "pca_explained_variance": [
+    0.290106,
+    0.180922,
+    0.113826,
+    0.094205,
+    0.08618
+  ],
+  "pca_loadings": {
+    "amount": [
+      -0.475564,
+      0.088782,
+      -0.326104,
+      -0.057161,
+      0.036777
+    ],
+    "oldbalanceOrg": [
+      -0.039999,
+      -0.650598,
+      -0.133708,
+      -0.021441,
+      -0.022928
+    ],
+    "newbalanceOrig": [
+      -0.040217,
+      -0.652689,
+      -0.133016,
+      -0.016685,
+      -0.022073
+    ],
+    "oldbalanceDest": [
+      -0.354938,
+      -0.087033,
+      0.612036,
+      0.123505,
+      -0.041217
+    ],
+    "newbalanceDest": [
+      -0.420438,
+      -0.038527,
+      0.507614,
+      0.106533,
+      -0.057773
+    ],
+    "errorBalanceOrig": [
+      0.476787,
+      -0.039891,
+      0.329161,
+      0.03524,
+      -0.039374
+    ],
+    "errorBalanceDest": [
+      0.115665,
+      -0.228019,
+      0.041812,
+      -0.013854,
+      0.213735
+    ],
+    "amountToOldBalOrigRatio": [
+      -0.442263,
+      0.099786,
+      -0.294497,
+      0.153447,
+      0.029164
+    ],
+    "isAccountDrained": [
+      -0.01401,
+      0.17425,
+      0.054011,
+      -0.772989,
+      0.072015
+    ],
+    "isDestMerchant": [
+      0.175705,
+      0.199423,
+      -0.148984,
+      0.567257,
+      -0.060883
+    ],
+    "hourOfDay": [
+      0.014153,
+      -0.003133,
+      0.041803,
+      0.158226,
+      0.604499
+    ],
+    "dayOfMonth": [
+      -0.017392,
+      0.00972,
+      0.046252,
+      0.00916,
+      0.755118
+    ]
+  },
+  "kmeans_config": {
+    "k_candidates": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "seed": 42,
+    "distance_measure": "squaredEuclidean",
+    "feature_space": "PCA(k=5) on StandardScaler(withMean=True, withStd=True)"
+  },
+  "kmeans_selection": [
+    {
+      "k": 2,
+      "silhouette": 0.992558,
+      "wssse": 47949526.2,
+      "iterations": 20,
+      "duration_sec": 91.68
+    },
+    {
+      "k": 3,
+      "silhouette": 0.810232,
+      "wssse": 42717026.83,
+      "iterations": 20,
+      "duration_sec": 85.28
+    },
+    {
+      "k": 4,
+      "silhouette": 0.777298,
+      "wssse": 33432040.1,
+      "iterations": 20,
+      "duration_sec": 82.65
+    },
+    {
+      "k": 5,
+      "silhouette": 0.468747,
+      "wssse": 28151565.76,
+      "iterations": 20,
+      "duration_sec": 83.57
+    },
+    {
+      "k": 6,
+      "silhouette": 0.474902,
+      "wssse": 24981109.85,
+      "iterations": 20,
+      "duration_sec": 84.04
+    }
+  ],
+  "saved_model_metadata": {
+    "path": "models/pca_kmeans_model",
+    "exists": true,
+    "stages": [
+      {
+        "class": "VectorAssembler",
+        "inputCols": [
+          "amount",
+          "oldbalanceOrg",
+          "newbalanceOrig",
+          "oldbalanceDest",
+          "newbalanceDest",
+          "errorBalanceOrig",
+          "errorBalanceDest",
+          "amountToOldBalOrigRatio",
+          "isAccountDrained",
+          "isDestMerchant",
+          "hourOfDay",
+          "dayOfMonth"
+        ]
+      },
+      {
+        "class": "StandardScalerModel",
+        "withMean": true,
+        "withStd": true
+      },
+      {
+        "class": "PCAModel",
+        "pca_k": 5,
+        "explainedVariance": [
+          0.290106,
+          0.180922,
+          0.113826,
+          0.094205,
+          0.08618
+        ]
+      },
+      {
+        "class": "KMeansModel",
+        "kmeans_k": 4
+      }
+    ],
+    "saved_kmeans_k": 4,
+    "pca_ev_max_abs_diff_vs_fresh": 0.0,
+    "pca_matches_fresh_tol_1e5": true
+  },
+  "cluster_totals": [
+    {
+      "cluster": 0,
+      "total_tx": 5785494,
+      "fraud_tx": 7259,
+      "fraud_rate_pct": 0.1255,
+      "avg_amount": 139704.01
+    },
+    {
+      "cluster": 1,
+      "total_tx": 4618,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 14867448.28
+    },
+    {
+      "cluster": 2,
+      "total_tx": 363387,
+      "fraud_tx": 454,
+      "fraud_rate_pct": 0.1249,
+      "avg_amount": 177317.7
+    },
+    {
+      "cluster": 3,
+      "total_tx": 209121,
+      "fraud_tx": 500,
+      "fraud_rate_pct": 0.2391,
+      "avg_amount": 970937.34
+    }
+  ],
+  "cluster_profile_breakdown": [
+    {
+      "cluster": 0,
+      "type": "CASH_OUT",
+      "isDestMerchant": 0,
+      "total_tx": 2156091,
+      "fraud_tx": 3617,
+      "fraud_rate_pct": 0.1678,
+      "avg_amount": 173586.29
+    },
+    {
+      "cluster": 0,
+      "type": "PAYMENT",
+      "isDestMerchant": 1,
+      "total_tx": 2151419,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 13057.55
+    },
+    {
+      "cluster": 0,
+      "type": "CASH_IN",
+      "isDestMerchant": 0,
+      "total_tx": 995298,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 168218.07
+    },
+    {
+      "cluster": 0,
+      "type": "TRANSFER",
+      "isDestMerchant": 0,
+      "total_tx": 442601,
+      "fraud_tx": 3642,
+      "fraud_rate_pct": 0.8229,
+      "avg_amount": 538295.2
+    },
+    {
+      "cluster": 0,
+      "type": "DEBIT",
+      "isDestMerchant": 0,
+      "total_tx": 40085,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 5476.83
+    },
+    {
+      "cluster": 1,
+      "type": "TRANSFER",
+      "isDestMerchant": 0,
+      "total_tx": 4596,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 14937847.33
+    },
+    {
+      "cluster": 1,
+      "type": "CASH_OUT",
+      "isDestMerchant": 0,
+      "total_tx": 14,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 170266.62
+    },
+    {
+      "cluster": 1,
+      "type": "CASH_IN",
+      "isDestMerchant": 0,
+      "total_tx": 7,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 160248.84
+    },
+    {
+      "cluster": 1,
+      "type": "DEBIT",
+      "isDestMerchant": 0,
+      "total_tx": 1,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 24358.02
+    },
+    {
+      "cluster": 2,
+      "type": "CASH_IN",
+      "isDestMerchant": 0,
+      "total_tx": 362799,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 168079.31
+    },
+    {
+      "cluster": 2,
+      "type": "TRANSFER",
+      "isDestMerchant": 0,
+      "total_tx": 472,
+      "fraud_tx": 454,
+      "fraud_rate_pct": 96.1864,
+      "avg_amount": 7305662.76
+    },
+    {
+      "cluster": 2,
+      "type": "PAYMENT",
+      "isDestMerchant": 1,
+      "total_tx": 76,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 14593.78
+    },
+    {
+      "cluster": 2,
+      "type": "CASH_OUT",
+      "isDestMerchant": 0,
+      "total_tx": 40,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 163963.04
+    },
+    {
+      "cluster": 3,
+      "type": "TRANSFER",
+      "isDestMerchant": 0,
+      "total_tx": 85240,
+      "fraud_tx": 1,
+      "fraud_rate_pct": 0.0012,
+      "avg_amount": 2052315.53
+    },
+    {
+      "cluster": 3,
+      "type": "CASH_OUT",
+      "isDestMerchant": 0,
+      "total_tx": 81355,
+      "fraud_tx": 499,
+      "fraud_rate_pct": 0.6134,
+      "avg_amount": 247510.49
+    },
+    {
+      "cluster": 3,
+      "type": "CASH_IN",
+      "isDestMerchant": 0,
+      "total_tx": 41180,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 193301.62
+    },
+    {
+      "cluster": 3,
+      "type": "DEBIT",
+      "isDestMerchant": 0,
+      "total_tx": 1346,
+      "fraud_tx": 0,
+      "fraud_rate_pct": 0.0,
+      "avg_amount": 5673.08
+    }
+  ],
+  "integrity_checks": {
+    "cluster_rows_sum": 6362620,
+    "matches_total_rows": true,
+    "cluster_fraud_sum": 8213,
+    "matches_fraud_total": true
+  },
+  "sampling_metadata": {
+    "path": "report/ml_pca_sample.csv",
+    "bytes": 632238,
+    "seed": 42,
+    "stratified": true,
+    "limit_applied": false,
+    "fraud_total": 8213,
+    "fraud_fraction": 1.0,
+    "fraud_sampled": 8213,
+    "normal_total": 6354407,
+    "normal_fraction": 0.002361,
+    "normal_sampled": 15181,
+    "total_sampled": 23394
+  },
+  "timings_sec": {
+    "load_and_null_check": 17.9,
+    "stat_analysis": 14.45,
+    "pca_fit_transform": 17.05,
+    "kmeans_selection_loop": 427.23,
+    "cluster_audit_and_sample": 17.19,
+    "total_runtime": 493.83
+  }
+}

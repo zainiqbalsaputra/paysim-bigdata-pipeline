@@ -1,0 +1,17 @@
+PAYSIM UNSUPERVISED ANALYSIS - PCA & K-MEANS REPORT
+============================================================
+
+=== PCA EXPLAINED VARIANCE (TOP 5 COMPONENTS) ===
+PC1:  29.01% (Cumulative:  29.01%)
+PC2:  18.09% (Cumulative:  47.10%)
+PC3:  11.38% (Cumulative:  58.49%)
+PC4:   9.42% (Cumulative:  67.91%)
+PC5:   8.62% (Cumulative:  76.52%)
+
+=== K-MEANS CLUSTERING SEGMENTATION (k=4, Silhouette=0.7773) ===
+Cluster  |   Total Tx |  Fraud Tx |  Fraud % |    Avg Amount |   Avg ErrOrig | Drained %
+----------------------------------------------------------------------------------------
+0        |    5785494 |      7259 |  0.1255% |    139,704.01 |   -152,900.13 |    25.50%
+1        |       4618 |         0 |  0.0000% | 14,867,448.28 | -14,856,392.47 |    12.54%
+2        |     363387 |       454 |  0.1249% |    177,317.70 |   -335,828.23 |     0.08%
+3        |     209121 |       500 |  0.2391% |    970,937.34 |   -976,610.34 |    21.12%
